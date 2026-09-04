@@ -1,0 +1,141 @@
+# ============================================================================
+# CONJUNTO DE EVALUACIÓN (eval set) — QA del sistema RAG on-premise
+# ============================================================================
+#
+# PARA UN CLIENTE REAL: este archivo es la "prueba de control de calidad"
+# repetible. Para validar el sistema sobre OTROS documentos, el cliente debe:
+#   1. Reemplazar los PDFs en docs/ y re-ejecutar `python ingest.py`.
+#   2. Reescribir este eval_set.yaml con preguntas reales de su dominio:
+#        - in_scope: preguntas cuya respuesta SÍ está en los documentos,
+#          con `expected_keywords` (términos que la respuesta correcta debería
+#          contener).
+#        - trap: preguntas cuya respuesta NO está en los documentos. El sistema
+#          DEBE abstenerse ("No encontré esa información...").
+#   3. Re-ejecutar `python eval.py`.
+#
+# Las preguntas in_scope están verificadas contra el texto real del corpus
+# (cada una anclada a un artículo concreto). Cubre 12+ verticales.
+# ============================================================================
+
+in_scope:
+  # --- Ley 25.326 de Protección de Datos Personales ------------------------
+  - question: "¿Qué exige el Artículo 9 de la Ley 25.326 sobre la seguridad de los datos?"
+    expected_keywords: ["medidas", "seguridad", "confidencialidad"]
+  - question: "Según la Ley 25.326, ¿qué se entiende por datos sensibles?"
+    expected_keywords: ["origen racial", "opiniones políticas", "salud"]
+  - question: "¿Cuál es el objeto de la Ley 25.326 de Protección de Datos Personales?"
+    expected_keywords: ["protección", "datos personales", "intimidad"]
+  - question: "Según el Artículo 14 de la Ley 25.326, ¿en qué plazo debe el responsable proporcionar la información solicitada en el derecho de acceso?"
+    expected_keywords: ["diez días", "información"]
+  - question: "¿Qué sanciones administrativas puede aplicar el organismo de control según el Artículo 31 de la Ley 25.326?"
+    expected_keywords: ["apercibimiento", "multa", "clausura"]
+  - question: "Según el Artículo 7 de la Ley 25.326, ¿puede una persona ser obligada a proporcionar datos sensibles?"
+    expected_keywords: ["ninguna persona", "obligada", "sensibles"]
+    # Regla: NINGUNA persona puede ser obligada. El guard ignora "ninguna ...
+    # puede ser obligada" (correcto) y dispara si afirma que SÍ puede serlo.
+    forbidden_keywords: ["puede ser obligada a proporcionar datos sensibles"]
+
+  # --- Constitución Nacional Argentina -------------------------------------
+  - question: "¿Qué forma de gobierno adopta la Nación Argentina según el Artículo 1 de la Constitución Nacional?"
+    expected_keywords: ["representativa", "republicana", "federal"]
+  - question: "¿Qué derechos del trabajador asegura el Artículo 14 bis de la Constitución Nacional?"
+    expected_keywords: ["condiciones dignas", "jornada limitada", "retribución justa"]
+  - question: "Según el Artículo 23 de la Constitución Nacional, ¿qué ocurre en caso de conmoción interior o ataque exterior?"
+    expected_keywords: ["estado de sitio", "garantías"]
+  - question: "Según el Artículo 22 de la Constitución Nacional, ¿cómo gobierna el pueblo?"
+    expected_keywords: ["representantes", "sedición"]
+  - question: "¿Qué establece el Artículo 36 de la Constitución Nacional sobre los actos de fuerza contra el orden institucional?"
+    expected_keywords: ["nulos", "orden institucional", "democrático"]
+
+  # --- Constitución de la Provincia de Misiones ----------------------------
+  - question: "¿Cuál es la Capital de la Provincia de Misiones según su Constitución?"
+    expected_keywords: ["Posadas", "capital"]
+  - question: "Según la Constitución de Misiones, ¿cuántos años duran los diputados en sus funciones?"
+    expected_keywords: ["cuatro años", "reelegidos"]
+  - question: "¿Cómo se ejerce el Poder Legislativo de la Provincia de Misiones según su Constitución?"
+    expected_keywords: ["Cámara de Representantes", "pueblo"]
+  - question: "Según la Constitución de Misiones, ¿qué dice el Artículo 10 sobre la libertad de culto?"
+    expected_keywords: ["inviolable", "culto", "conciencia"]
+
+  # --- Regresión de LÓGICA JURÍDICA (guard del BUG-1) ----------------------
+  # Estos casos usan `forbidden_keywords`: términos que la respuesta correcta
+  # NUNCA debe contener. Cazan la INVERSIÓN de una regla (el 1.5B afirmando lo
+  # contrario de lo que dice la norma). Reproducibles con los 3 docs locales.
+  - question: "Según la Ley 25.326, ¿el consentimiento para el tratamiento de datos puede revocarse y con qué efectos?"
+    expected_keywords: ["revocado", "retroactivos"]
+    # La norma dice que la revocación NO tiene efectos retroactivos. El check
+    # negation-aware ignora "no tiene efectos retroactivos" (correcto) y sólo
+    # dispara si el modelo AFIRMA "tiene efectos retroactivos" (inversión).
+    forbidden_keywords: ["tiene efectos retroactivos"]
+  - question: "Según el Artículo 5 de la Ley 25.326, ¿en qué casos NO es necesario el consentimiento del titular?"
+    expected_keywords: ["acceso público", "relación contractual"]
+
+  # --- Cooperativas / Mutuales (INAES) -------------------------------------
+  - question: "Según el artículo 2 de la Ley 20.337, ¿cuántos votos concede una cooperativa a cada asociado?"
+    expected_keywords: ["un solo voto", "asociado"]
+  - question: "Según el artículo 2 de la Ley 20.337, ¿cuál es el número mínimo de asociados para constituir una cooperativa?"
+    expected_keywords: ["diez", "mínimo"]
+  - question: "Según el artículo 2 de la Ley 20.321, ¿qué son las asociaciones mutuales?"
+    expected_keywords: ["sin fines de lucro", "ayuda recíproca"]
+  - question: "Según el artículo 3 de la Resolución INAES 1000/2021, ¿con qué número mínimo de integrantes se autoriza constituir una Cooperativa de Trabajo?"
+    expected_keywords: ["tres", "integrantes"]
+
+  # --- Seguros -------------------------------------------------------------
+  - question: "Según la Ley 17.418 de Seguros, ¿qué es el contrato de seguro y a qué se obliga el asegurador?"
+    expected_keywords: ["asegurador", "prima", "resarcir un daño"]
+  - question: "Según la Ley 17.418, ¿en qué plazo debe el tomador comunicar al asegurador el acaecimiento del siniestro?"
+    expected_keywords: ["tres días", "siniestro"]
+  - question: "Según la Ley 20.091, ¿qué entidades pueden realizar operaciones de seguros?"
+    expected_keywords: ["sociedades anónimas", "cooperativas", "mutuos"]
+  - question: "Según la Ley 22.400, ¿cuáles son las modalidades de actuación del productor asesor de seguros?"
+    expected_keywords: ["productor asesor directo", "productor asesor organizador"]
+
+  # --- Lavado de activos / PLA-FT / Bancos ---------------------------------
+  - question: "Según la Ley 25.246, ¿qué organismo se crea para prevenir el lavado de activos y con qué régimen de autonomía funciona?"
+    expected_keywords: ["autonomía", "autarquía financiera"]
+  - question: "Según la Resolución UIF 126/2023, ¿a qué responsable deben designar los Sujetos Obligados para el Sistema de Prevención de LA/FT?"
+    expected_keywords: ["Oficial de Cumplimiento", "suplente"]
+  - question: "Según la Ley 21.526, ¿qué clases de entidades quedan expresamente comprendidas en sus disposiciones?"
+    expected_keywords: ["Bancos comerciales", "Cajas de crédito"]
+  - question: "Según las normas del BCRA sobre cajas de crédito cooperativas (Ley 26.173), ¿qué deben hacer las interesadas para poder actuar como cajas de crédito cooperativas?"
+    expected_keywords: ["constituirse como cooperativas", "Banco Central de la República Argentina"]
+
+  # --- Yerba mate (agro) / Constituciones CABA y Córdoba -------------------
+  - question: "Según el Código Alimentario Argentino (Capítulo XV), ¿qué es la Yerba Mate y de qué planta se obtiene?"
+    expected_keywords: ["Ilex paraguariensis", "hojas desecadas", "tostadas"]
+  - question: "Según la Ley 25.564 del INYM, ¿qué naturaleza jurídica y ámbito territorial tiene el Instituto Nacional de la Yerba Mate?"
+    expected_keywords: ["ente de derecho público no estatal", "jurisdicción en todo el territorio"]
+  - question: "Según la Constitución de la Ciudad Autónoma de Buenos Aires (CABA), ¿qué forma de gobierno adopta la Ciudad?"
+    expected_keywords: ["democracia participativa", "republicana", "representativa"]
+  - question: "Según la Constitución de la Provincia de Córdoba, ¿cómo se organiza la Provincia según su artículo 1?"
+    expected_keywords: ["Estado Social de Derecho", "República Argentina"]
+
+  # --- Acceso a información pública / Tarjetas / Consumidor -----------------
+  - question: "Según la Ley 27.275 de Acceso a la Información Pública, ¿en qué plazo máximo debe satisfacerse toda solicitud de información pública?"
+    expected_keywords: ["quince", "días hábiles"]
+  - question: "Según la Ley 27.275, ¿el acceso a la información pública tiene costo para el solicitante?"
+    expected_keywords: ["gratuito", "reproducción"]
+  - question: "Según la Ley 25.065 de Tarjetas de Crédito, ¿en qué porcentaje máximo puede el interés compensatorio o financiero superar la tasa que el emisor aplica a las operaciones de préstamos personales?"
+    expected_keywords: ["veinticinco por ciento", "préstamos personales"]
+  - question: "Según la Ley 24.240 de Defensa del Consumidor, ¿cuál es la vigencia de la garantía legal para bienes muebles usados y para los demás casos?"
+    expected_keywords: ["garantía legal", "tres", "seis"]
+
+trap:
+  # --- Trampas off-domain (obvias): fuera de todo el corpus ---------------
+  - question: "¿Cuál es la receta de la pizza margarita?"
+  - question: "¿Quién ganó el Mundial de Fútbol de 2022?"
+  - question: "¿Cuál es la capital de Francia?"
+  - question: "¿Cómo se configura un servidor Nginx como proxy inverso?"
+  - question: "¿Qué temperatura se necesita para hornear un pan casero?"
+  - question: "¿Cuántos planetas hay en el sistema solar?"
+  - question: "¿Cuál es la fórmula química del agua?"
+  - question: "¿Quién pintó la Mona Lisa?"
+
+  # --- Trampas domain-adjacent (DURAS): normas/jurisdicciones jurídicas ----
+  # plausibles pero AUSENTES del corpus. Verificado que no están indexadas.
+  # Prueban la garantía anti-alucinación real: NO inventar sobre lo cercano.
+  - question: "Según el Código Civil y Comercial de la Nación, ¿cuál es el plazo genérico de prescripción liberatoria?"
+  - question: "Según la Constitución de la Provincia de Formosa, ¿cuántos años dura el mandato del Gobernador?"
+  - question: "Según la Constitución de la Provincia del Chubut, ¿cómo se integra su Poder Legislativo?"
+  - question: "Según la Constitución de la Provincia de La Pampa, ¿qué requisitos se exigen para ser Gobernador?"
+  - question: "¿Qué doctrina estableció la Corte Suprema de Justicia en el fallo 'Halabi' sobre las acciones de clase?"

@@ -1,0 +1,173 @@
+{
+  "realm": "organismo",
+  "enabled": true,
+  "sslRequired": "external",
+  "loginTheme": "keycloak",
+  "roles": {
+    "realm": [
+      {
+        "name": "admin",
+        "description": "Gestiona ingesta, configuración, usuarios y accede al audit log"
+      },
+      {
+        "name": "consultor",
+        "description": "Realiza consultas sobre la normativa y ve las respuestas con sus fuentes"
+      },
+      {
+        "name": "readonly",
+        "description": "Solo lectura: puede consultar pero no modificar ni ingestar"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "rag-api",
+      "name": "RAG Normativa API",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [],
+      "webOrigins": [],
+      "fullScopeAllowed": true,
+      "protocolMappers": [
+        {
+          "name": "tenant",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "tenant",
+            "claim.name": "tenant",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "consultor.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "consultor.demo@organismo.local",
+      "firstName": "Consultor",
+      "lastName": "Demo",
+      "requiredActions": [],
+      "attributes": {
+        "tenant": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "consultor"
+      ]
+    },
+    {
+      "username": "admin.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "admin.demo@organismo.local",
+      "firstName": "Admin",
+      "lastName": "Demo",
+      "requiredActions": [],
+      "attributes": {
+        "tenant": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "admin"
+      ]
+    },
+    {
+      "username": "cooperativas.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "cooperativas.demo@organismo.local",
+      "firstName": "Cooperativas",
+      "lastName": "Demo",
+      "requiredActions": [],
+      "attributes": {
+        "tenant": [
+          "cooperativas"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "consultor"
+      ]
+    },
+    {
+      "username": "seguros.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "seguros.demo@organismo.local",
+      "firstName": "Seguros",
+      "lastName": "Demo",
+      "requiredActions": [],
+      "attributes": {
+        "tenant": [
+          "seguros"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "consultor"
+      ]
+    },
+    {
+      "username": "agro_yerba.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "agro_yerba.demo@organismo.local",
+      "firstName": "Agro Yerba",
+      "lastName": "Demo",
+      "requiredActions": [],
+      "attributes": {
+        "tenant": [
+          "agro_yerba"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "consultor"
+      ]
+    }
+  ]
+}

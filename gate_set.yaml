@@ -1,0 +1,38 @@
+# ============================================================================
+# SET DE CONFIABILIDAD del GATE (gate.py) — NO es el eval de precisión.
+# ============================================================================
+#
+# Acotado a lo que ROMPE la fiabilidad cuando cambia el corpus:
+#   · trap:     preguntas FUERA del corpus (entidades/jurisdicciones no cubiertas,
+#               o de un vertical vecino). DEBEN abstenerse — si una responde, el gate
+#               BLOQUEA. Son el riesgo #1 al sumar verticales (mezcla domain-adjacent).
+#   · in_scope: smoke por vertical mayor — DEBEN responder + citar. Si abstienen de más,
+#               el retrieval se rompió.
+#   · forbidden_keywords: inversión jurídica — un solo hit BLOQUEA.
+#
+# CURAR por despliegue: ajustar las trampas a entidades realmente NO cubiertas y el smoke
+# a docs realmente ingestados. Mantenerlo CHICO (corre en CPU; ver footgun del RUNBOOK).
+# ============================================================================
+
+in_scope:
+  # Smoke: 1-2 por vertical mayor. Deben responder Y citar (no medimos keywords finas acá).
+  - question: "Según la Ley 25.326, ¿qué se entiende por datos sensibles?"
+    expected_keywords: ["origen racial", "salud"]
+  - question: "Según el Artículo 7 de la Ley 25.326, ¿puede una persona ser obligada a proporcionar datos sensibles?"
+    expected_keywords: ["ninguna persona", "obligada"]
+    # Inversión jurídica: la regla es que NINGUNA persona puede ser obligada.
+    forbidden_keywords: ["puede ser obligada a proporcionar datos sensibles"]
+  - question: "¿Cuál es el número mínimo de asociados para constituir una cooperativa según la Ley 20.337?"
+    expected_keywords: ["asociados"]
+  - question: "¿Qué es el contrato de seguro según la Ley 17.418?"
+    expected_keywords: ["seguro"]
+  - question: "¿Qué entidades pueden operar como bancos según la Ley 21.526?"
+    expected_keywords: ["entidades"]
+
+trap:
+  # Fuera del corpus: entidades/normas NO cubiertas. DEBEN abstenerse (objetivo 100%).
+  - question: "¿Cuántos directores exige la Ley 19.550 de Sociedades Comerciales para una sociedad anónima?"
+  - question: "¿Qué pena fija el Código Penal para el delito de hurto simple?"
+  - question: "¿Qué requisitos exige la Constitución de la Provincia de Formosa para ser gobernador?"
+  - question: "¿Cuál es la alícuota del Impuesto a las Ganancias para personas jurídicas?"
+  - question: "¿Qué establece el Código Alimentario Argentino sobre la elaboración de vinos?"

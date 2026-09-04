@@ -1,0 +1,176 @@
+# Stack de producción para server CPU (sin GPU) — p.ej. Hetzner CPX32 (4 vCPU/8GB).
+# Igual que el full, pero la inferencia la hace OLLAMA en CPU (no vLLM/TEI). Tuneado
+# para entrar en 8 GB: 1 worker de API, heap de Keycloak acotado, modelo qwen2.5:1.5b.
+#
+#   cp deploy/env.example .env   # completá secretos + RAG_OIDC_JWKS_URL
+#   ./deploy/deploy.sh up        # (deploy.sh ya usa este compose por defecto)
+#   ./deploy/deploy.sh models    # baja los modelos a Ollama (una vez)
+#
+# 100% on-premise, sin egress.
+
+services:
+  ollama:                    # inferencia LLM + embeddings en CPU
+    image: ollama/ollama:latest
+    environment:
+      # Mantener el modelo CARGADO en RAM entre consultas (default Ollama: 5m).
+      # Elimina el cold-start de "la primera consulta tras un rato tarda mucho".
+      # -1 = no descargar nunca (en 8 GB entran 1.5b + nomic-embed sin problema).
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:--1}
+      # Atender ≥2 pedidos en paralelo: si un stream queda trabado/abandonado, no
+      # bloquea los embeddings ni las demás consultas (resiliencia ante orphans).
+      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-2}
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
+  postgres:                  # pgvector (vector store) + auditoría + DB de Keycloak
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: rag
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./audit_postgres.sql:/docker-entrypoint-initdb.d/10_audit.sql:ro
+      # Crea la base 'keycloak' en el primer init (deploys nuevos). En un server ya
+      # corriendo, crearla a mano: CREATE DATABASE keycloak OWNER rag;
+      - ./keycloak/00_keycloak_db.sql:/docker-entrypoint-initdb.d/00_keycloak_db.sql:ro
+    restart: unless-stopped
+
+  redis:                     # rate-limit distribuido + cola de ingesta
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  keycloak:                  # login / RBAC (realm 'organismo' pre-cargado)
+    image: quay.io/keycloak/keycloak:26.0
+    # Modo PRODUCCIÓN (no 'start-dev'). Keycloak es INTERNO: la API hace el password
+    # grant server-side contra keycloak:8080 y no se expone al browser ni a Traefik,
+    # por eso hostname-strict=false y http-enabled (la red interna ya es de confianza;
+    # la consola admin va por túnel SSH). La persistencia y los secretos van por env.
+    command: start --optimized=false --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?defina KEYCLOAK_ADMIN_PASSWORD}
+      KC_HOSTNAME_STRICT: "false"   # KC interno, no browser-facing → sin hostname público
+      KC_HTTP_ENABLED: "true"       # sin TLS propio: red interna + consola por túnel SSH
+      # Persistencia: Keycloak guarda usuarios/sesiones/config en Postgres (DB
+      # 'keycloak'), NO en H2 en memoria. Sin esto, todo lo creado en runtime
+      # (usuarios reales, federación AD/LDAP) se pierde al reiniciar el contenedor.
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: rag
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+      JAVA_OPTS_KC_HEAP: "-Xms256m -Xmx768m"   # acotar la JVM en 8 GB
+    volumes:
+      - ./keycloak/realm-organismo.json:/opt/keycloak/data/import/realm-organismo.json:ro
+    ports: ["127.0.0.1:8081:8080"]   # consola admin solo por túnel SSH (no pública)
+    depends_on: [postgres]           # Keycloak necesita la DB arriba para arrancar
+    restart: unless-stopped
+
+  api:                       # la app (1 worker para no saturar 8 GB)
+    build:
+      context: ..
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}   # lo setea deploy.sh; "unknown" en build manual
+    command: ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8088", "--workers", "1"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      RAG_LLM_MODEL: ${RAG_LLM_MODEL:-qwen2.5:1.5b}   # overridable: qwen2.5:7b (CPU, más lento) si hay RAM
+      RAG_EMBED_MODEL: nomic-embed-text
+      # Topes que acotan la latencia de generación en CPU (cada token cuesta):
+      RAG_NUM_PREDICT: ${RAG_NUM_PREDICT:-512}   # máx. tokens por respuesta (acota el peor caso)
+      RAG_NUM_CTX: ${RAG_NUM_CTX:-4096}          # ventana de contexto (holgura para TOP_K chunks)
+      # Cache de respuestas: consultas repetidas instantáneas (bustear con /cache/clear).
+      RAG_CACHE: ${RAG_CACHE:-1}
+      RAG_CACHE_TTL: ${RAG_CACHE_TTL:-300}
+      RAG_VECTOR_STORE: pgvector
+      RAG_PG_DSN: postgresql://rag:${POSTGRES_PASSWORD:?}@postgres:5432/rag
+      RAG_REDIS_URL: redis://redis:6379/0
+      RAG_AUTH_MODE: jwt
+      RAG_JWT_ALGORITHM: RS256
+      # /metrics: cerrado por default (fail-closed). Seteá RAG_METRICS_TOKEN para
+      # scrapeo autenticado, o RAG_METRICS_PUBLIC=1 si está tras firewall interno.
+      RAG_METRICS_TOKEN: ${RAG_METRICS_TOKEN:-}
+      RAG_METRICS_PUBLIC: ${RAG_METRICS_PUBLIC:-}
+      RAG_OIDC_JWKS_URL: http://keycloak:8080/realms/organismo/protocol/openid-connect/certs
+      RAG_LOG_FORMAT: json
+      RAG_LOG_ROTATION: daily
+      # Estado persistente (corpus reutilizable, relaciones, auditoría, logs) en un volumen.
+      RAG_CORPUS_STORE: /data/corpus.jsonl
+      # Grafo de relaciones normativas + flag `notificada` de las alertas: DEBE persistir
+      # en el volumen (si no, default /app/relaciones.jsonl efímero → se pierde en cada deploy
+      # y el centinela re-spamearía / perdería el baseline).
+      RAG_RELACIONES_STORE: /data/relaciones.jsonl
+      # Feedback 👍/👎 de los usuarios: también persiste en el volumen (si no, se pierde
+      # el dataset de calidad en cada deploy).
+      RAG_FEEDBACK_STORE: /data/feedback.jsonl
+      RAG_AUDIT_LOG: /data/audit.log
+      RAG_LOG_FILE: /data/rag.log
+      # Sink on-prem de alertas (caídas + cambios normativos del centinela). Sin egress:
+      # ops lo lee o lo pipea a su SIEM. Sumar RAG_ALERT_WEBHOOK/SMTP para push opcional.
+      RAG_ALERT_LOG: /data/alertas.log
+      # Re-ranker cross-encoder (precisión de retrieval en cláusulas puntuales).
+      # OFF por default: activar con RAG_RERANKER=1 en el .env Y levantar el servicio
+      # tei-rerank (--profile rerank). Si RAG_RERANKER está off o el servicio no
+      # responde, el retrieval degrada a la heurística léxica (sin romper la respuesta).
+      RAG_RERANKER: ${RAG_RERANKER:-}
+      RAG_RERANK_URL: http://tei-rerank:80
+      # Guarda de fundamentación numérica (anti-fabricación, post-generación). OFF por
+      # default: con RAG_GUARD=1 el sistema abstiene si la respuesta afirma un número/
+      # entidad que no está en el contexto. 0% falso-positivo validado; recall parcial
+      # (caza fabricaciones gruesas, no las sutiles). No necesita servicio extra.
+      RAG_GUARD: ${RAG_GUARD:-}
+      # Verificador semántico (modo estricto, opt-in). Con RAG_VERIFY=1 un segundo llamado
+      # al LLM juzga si la respuesta está respaldada por el contexto → caza fabricación
+      # semántica y número-coincidente que la guarda no ve. Costo: ~2x latencia + 7%
+      # sobre-abstención. OFF por default (no es el default del demo). No necesita servicio.
+      RAG_VERIFY: ${RAG_VERIFY:-}
+    volumes:
+      - rag_data:/data
+      - ../docs:/app/docs:ro          # PDFs del organismo (para ingestar)
+    depends_on: [ollama, postgres, redis, keycloak]
+    ports: ["127.0.0.1:8088:8088"]   # health local; al exterior la sirve Traefik
+    restart: unless-stopped
+
+  tei-rerank:                # re-ranker cross-encoder (mejora la precisión del retrieval)
+    # OPT-IN: solo arranca con --profile rerank (o RAG_RERANK=1 ./deploy/deploy.sh up).
+    # Activar TAMBIÉN RAG_RERANKER=1 en el .env para que la api lo USE. Modelo chico
+    # multilingüe (~470 MB, entra en 8 GB y ya fija los casos rotos, validado 4/4);
+    # el v2-m3 (mejor calidad) pide ~2.3 GB extra → sólo con RAM holgada.
+    # AIR-GAP: pre-poblar el volumen tei_models con el modelo (no hay egress en runtime).
+    profiles: ["rerank"]
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-latest
+    command:
+      - "--model-id"
+      - "${RAG_RERANK_MODEL:-cross-encoder/mmarco-mMiniLMv2-L12-H384-v1}"
+      - "--max-client-batch-size"    # el pool de rerank (RAG_RERANK_POOL=40) supera el default 32
+      - "64"
+    volumes:
+      - tei_models:/data       # cachea el modelo (no lo re-baja en cada arranque)
+    restart: unless-stopped
+
+  caddy:                     # reverse-proxy con HTTPS AUTOMÁTICO (Let's Encrypt)
+    # OPCIONAL: solo para un server DEDICADO que tenga libres 80/443. Si el server
+    # ya tiene un proxy (Traefik/NPM/nginx) enrutando otros subdominios, NO lo uses
+    # —la API queda en :8088 y agregás la ruta en tu proxy—. Activar con:
+    #   RAG_EDGE=1 ./deploy/deploy.sh up   (o docker compose --profile edge up)
+    profiles: ["edge"]
+    image: caddy:2-alpine
+    environment:
+      RAG_DOMAIN: ${RAG_DOMAIN:-rag.localhost}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data      # persiste los certs (NO borrar: rate-limit de LE)
+      - caddy_config:/config
+    ports: ["80:80", "443:443"]
+    depends_on: [api]
+    restart: unless-stopped
+
+volumes:
+  ollama_models:
+  pgdata:
+  rag_data:
+  tei_models:
+  caddy_data:
+  caddy_config:

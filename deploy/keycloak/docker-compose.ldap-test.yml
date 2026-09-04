@@ -1,0 +1,32 @@
+# LDAP de PRUEBA para validar la federación de Keycloak end-to-end SIN un AD real
+# y SIN tocar el stack de producción. Simula el directorio de un organismo:
+# dominio dc=organismo,dc=gob,dc=ar, usuarios bajo ou=users y un grupo RAG-Admins.
+#
+#   docker compose -f deploy/keycloak/docker-compose.ldap-test.yml up -d
+#   # luego configurar la federación en Keycloak apuntando a ldap://<host>:1389
+#   # (ver ldap-federation.md → "Validación local con LDAP de prueba")
+#
+# Usuarios sembrados (ldap-seed.ldif): jdoe / demo123 (grupo RAG-Admins → rol admin)
+#                                      mlopez / demo123 (sin grupo → rol consultor)
+# NO usar en producción: credenciales de juguete, sin TLS. Es solo un banco de pruebas.
+
+services:
+  ldap-test:
+    image: osixia/openldap:1.5.0
+    command: ["--copy-service"]       # procesa los LDIF custom de bootstrap
+    environment:
+      LDAP_ORGANISATION: "Organismo Demo"
+      LDAP_DOMAIN: "organismo.gob.ar"  # → dc=organismo,dc=gob,dc=ar
+      LDAP_ADMIN_PASSWORD: "adminpass" # → cn=admin,dc=organismo,dc=gob,dc=ar
+    volumes:
+      - ./ldap-seed.ldif:/container/service/slapd/assets/config/bootstrap/ldif/custom/50-seed.ldif:ro
+    ports:
+      - "127.0.0.1:1389:389"          # solo loopback; nada público
+    restart: "no"
+
+# Federación esperada en Keycloak (realm organismo) — ver ldap-federation.md:
+#   Connection URL:     ldap://ldap-test:389  (o ldap://host:1389 desde el host)
+#   Bind DN:            cn=admin,dc=organismo,dc=gob,dc=ar   ·   credential: adminpass
+#   Users DN:           ou=users,dc=organismo,dc=gob,dc=ar
+#   Username LDAP attr: uid   (OpenLDAP; en AD sería sAMAccountName)
+#   Vendor:             Other (en AD: Active Directory)

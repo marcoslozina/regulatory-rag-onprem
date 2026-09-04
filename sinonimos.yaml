@@ -1,0 +1,41 @@
+# Vocabulario de sinónimos para el modo 🔎 Buscar (FTS exhaustivo).
+#
+# Cada entrada: sigla_canónica: [nombre(s) completo(s)]. TODOS los pares fueron
+# verificados contra corpus.jsonl (campo `text`) antes de sumarlos acá — ambas
+# formas (sigla y nombre completo) aparecen realmente en el texto ingestado. No
+# es un tesauro jurídico general (sinónimos de conceptos como "despido"/
+# "cesantía" quedan afuera a propósito: sin evidencia en el corpus, una
+# equivalencia mal elegida en dominio legal genera ruido, no precisión).
+#
+# Formato: lista de aliases por sigla. El match es case-insensitive.
+
+aaip:
+  - agencia de acceso a la información pública
+inaes:
+  - instituto nacional de asociativismo y economía social
+  - instituto nacional de asociativismo y economia social
+ssn:
+  - superintendencia de seguros de la nación
+  - superintendencia de seguros de la nacion
+bcra:
+  - banco central de la república argentina
+  - banco central de la republica argentina
+uif:
+  - unidad de información financiera
+  - unidad de informacion financiera
+senasa:
+  - servicio nacional de sanidad y calidad agroalimentaria
+inym:
+  - instituto nacional de la yerba mate
+lct:
+  - ley de contrato de trabajo
+  - contrato de trabajo
+afip:
+  - administración federal de ingresos públicos
+  - administracion federal de ingresos publicos
+igj:
+  - inspección general de justicia
+  - inspeccion general de justicia
+caa:
+  - código alimentario argentino
+  - codigo alimentario argentino

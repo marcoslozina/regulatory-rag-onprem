@@ -1,0 +1,45 @@
+# Infra de producción para Fase 1.2 — Keycloak (OIDC) + Postgres (auditoría).
+#
+# NO se usa en la máquina de desarrollo (Keycloak + Postgres + Ollama no entran
+# en poca RAM). Se levanta en el SERVIDOR del organismo. El código (api.py /
+# auth.py / audit.py) ya está listo para apuntar acá por variables de entorno.
+#
+# Uso:
+#   docker compose -f deploy/docker-compose.yml up -d
+# Luego, en el proceso de la API:
+#   RAG_AUTH_MODE=jwt
+#   RAG_JWT_ALGORITHM=RS256
+#   RAG_OIDC_JWKS_URL=http://localhost:8081/realms/organismo/protocol/openid-connect/certs
+#   RAG_OIDC_ISSUER=http://localhost:8081/realms/organismo
+#
+# 100% on-premise: ambos servicios corren en la red interna, sin egress.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: rag_audit
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}   # falla si no se define
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # DDL de la tabla de auditoría append-only (triggers anti UPDATE/DELETE).
+      - ./audit_postgres.sql:/docker-entrypoint-initdb.d/10_audit.sql:ro
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: start-dev   # en producción: 'start' con HTTPS y hostname configurado
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?defina KEYCLOAK_ADMIN_PASSWORD}
+      # Federación con el AD/LDAP del organismo: configurar User Federation en el
+      # realm 'organismo' (no se crean usuarios paralelos — ver compliance §5).
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

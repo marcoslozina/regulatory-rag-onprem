@@ -1,0 +1,18 @@
+# El índice y el corpus se MONTAN como volumen (no van en la imagen).
+chroma_db/
+corpus.jsonl
+docs/
+
+# Entorno, caches, artefactos
+.venv/
+.git/
+__pycache__/
+.pytest_cache/
+.coverage
+htmlcov/
+tests/
+backups/
+
+# Logs y secretos (nunca en la imagen)
+*.log
+.env

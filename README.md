@@ -1,0 +1,145 @@
+# On-Premise Regulatory RAG
+
+> A retrieval-augmented Q&A system for internal regulations and legal documents, built to run **entirely inside an organization's own server** — no data ever leaves the network, and the system **refuses to answer** rather than guess.
+
+**Live demo:** https://rag.marcoslozina.com/app — user `consultor.demo` · password `demo`
+
+`100% on-premise` · `zero egress` · `citation-grounded` · `abstains when unsure` · `zero software licensing cost`
+
+---
+
+## The problem
+
+Public LLM assistants (ChatGPT and similar) can search an organization's documents — but two things make that unacceptable for regulated data: **the documents leave the building** (data-residency and privacy law, e.g. Argentina's Ley 25.326 / GDPR-equivalent regimes), and **the model invents answers** when it doesn't actually know. For citizen data or compliance-sensitive regulation, both failure modes are disqualifying.
+
+## The approach
+
+A RAG (Retrieval-Augmented Generation) pipeline that runs **entirely inside the organization's own infrastructure**. It answers strictly from the documents that were loaded, **cites its source** (document + page) for every claim, and **abstains when it doesn't have the answer** — it does not fill the gap with a plausible-sounding guess. No cloud calls, no external APIs, no egress.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    user(["👤 User<br/>(browser)"])
+
+    subgraph server["🏛️ Organization's own server — 100% on-premise · NO egress"]
+        traefik["🔒 Reverse proxy<br/>HTTPS · Let's Encrypt<br/>CSP + secure headers"]
+
+        subgraph appl["Application"]
+            api["⚙️ API + web UI (FastAPI)<br/>login · chat · status · docs"]
+            gate{"🛡️ Anti-hallucination gate<br/>distance above threshold → abstain"}
+        end
+
+        kc["🔑 Keycloak<br/>OIDC/JWT + RBAC<br/>private, 127.0.0.1 only"]
+
+        subgraph dataset["State"]
+            pg[("🗄️ PostgreSQL + pgvector<br/>vectors + audit trail")]
+            redis[("⏱️ Redis<br/>rate limiting")]
+        end
+
+        subgraph modelos["Local inference · Ollama · CPU"]
+            llm["🧠 qwen2.5:1.5b<br/>generation · Apache 2.0"]
+            emb["🔡 nomic-embed-text<br/>embeddings · Apache 2.0"]
+        end
+
+        ops["🔭 watchdog + backup<br/>(cron, on-prem)"]
+    end
+
+    user -->|HTTPS| traefik --> api
+    api -->|validates token| kc
+    api -->|"1 · embed the question"| emb
+    api -->|"2 · retrieve similar chunks"| pg
+    api --> gate
+    gate -->|"relevant context found"| llm
+    gate -.->|"no context → LLM never called"| api
+    llm -->|"answer + citation (doc, page)"| api
+    api -->|rate-limit| redis
+    api -->|"audit: who / what / when"| pg
+    ops -.->|health checks| api
+```
+
+Everything runs on **one server**. Ollama and PostgreSQL are local processes — there is no external network dependency once the models are downloaded.
+
+## How it works
+
+1. **Ingestion** — Reads the organization's PDFs, extracts text, chunks it, and embeds it locally with `nomic-embed-text`. Vectors go into **PostgreSQL + pgvector**, inside the same server.
+2. **Query** — The question gets embedded, the most relevant chunks are retrieved, and they're passed as context to the LLM (`qwen2.5:1.5b` via Ollama), which answers **using only that context** and **cites the source** for every claim.
+3. **Anti-hallucination gate** — If no retrieved chunk is close enough to the question, the system **abstains without ever calling the model**. No matching data → no answer.
+
+## Why it doesn't make things up
+
+The no-hallucination guarantee is **architectural, not a model property**:
+
+- **Distance gate** — automatic abstention when the closest retrieved chunk exceeds a similarity threshold.
+- **Mandatory citation** — every claim in an answer references a document + page.
+- **Anti-fabrication instruction** — the prompt explicitly forbids filling in missing specifics.
+- **Determinism** — `temperature=0` + a fixed seed → reproducible answers.
+
+Ask it something out of scope (*"who won the 2022 World Cup?"*) and it abstains — that refusal is the trust signal.
+
+A **reliability gate** (`gate.py`) turns this from a manual eyeball check into a hard PASS/BLOCK contract that runs after any corpus or code change, before you'd ever trust a deploy:
+
+- trap-question abstention rate == **100%** (the system must never invent outside the corpus)
+- contradictions == **0**
+- citation rate on answered questions == **100%**
+- answer rate >= a configurable floor (retrieval didn't silently break)
+
+`eval.py` measures it (including an LLM-as-judge faithfulness check); `gate.py` enforces it and exits non-zero on any violation.
+
+## Stack
+
+| Layer | Technology | License |
+|---|---|---|
+| Generation (LLM) | `qwen2.5:1.5b` via **Ollama** (CPU) — swappable for `qwen2.5:7b` with a GPU | Apache 2.0 |
+| Embeddings | `nomic-embed-text` | Apache 2.0 |
+| Vector store | **PostgreSQL + pgvector** | PostgreSQL License |
+| API + UI | **FastAPI** (self-contained web UI, no CDNs) | MIT |
+| Identity | **Keycloak** (OIDC/JWT + RBAC, multi-tenant) | Apache 2.0 |
+| Rate limiting | **Redis** *(or Valkey for a fully OSI-licensed stack)* | RSALv2 / *BSD* |
+| Reverse proxy / HTTPS | **Traefik** + Let's Encrypt | MIT |
+
+## Security & compliance
+
+- **HTTPS** enforced, strict **CSP**, security headers, HSTS.
+- **Auth + RBAC** (admin / consultant / read-only) via Keycloak; the identity provider itself stays private.
+- **Append-only audit log**: who queried what, and when.
+- **Zero egress**: no query and no document ever leaves the server.
+- **Air-gap friendly**: works fully offline; patches applied through a controlled channel.
+- Multi-tenant Keycloak setup for organizations that need to isolate data per department or per client (`deploy/keycloak/`).
+
+## Running it
+
+```bash
+cp deploy/env.example .env               # fill in secrets + domain
+RAG_TRAEFIK=1 ./deploy/deploy.sh up       # behind an existing Traefik
+#   or without a proxy in front:  RAG_EDGE=1 ./deploy/deploy.sh up   (Caddy + automatic HTTPS)
+./deploy/deploy.sh models                 # pull the Ollama models (once)
+docker compose ... run --rm api python ingest.py   # ingest the sample docs in samples/
+```
+
+Automatic HTTPS, backups and a watchdog run via cron. For a GPU box: `RAG_COMPOSE=deploy/docker-compose.full.yml` (vLLM + TEI).
+
+### Local development
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python ingest.py             # ingest the sample docs in samples/
+uvicorn api:app --port 8088  # API + UI at http://localhost:8088
+```
+
+## Documentation
+
+| Doc | What it covers |
+|---|---|
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Component map + failure modes (what breaks, how it's handled) |
+| [`deploy/keycloak/README.md`](deploy/keycloak/README.md) | Multi-tenant identity setup |
+| [`deploy/monitoring/README.md`](deploy/monitoring/README.md) | Prometheus + Grafana |
+
+## Sample data
+
+`samples/` holds synthetic example documents (an internal policy manual, an AML/CFT compliance manual, both in two versions) used to demonstrate ingestion and version comparison — no real organization's documents are included in this repository.
+
+---
+
+**Privacy:** no query and no document is ever sent to the internet. The system works fully offline once the models are downloaded.

@@ -1,0 +1,19 @@
+# Reverse-proxy con HTTPS AUTOMÁTICO (Let's Encrypt) — Caddy.
+# Obtiene y RENUEVA el certificado solo: solo necesita el dominio resolviendo a
+# este server y los puertos 80/443 abiertos. Cero certbot, cero cron de renovación.
+#
+# Config por entorno (.env): RAG_DOMAIN (ej. rag.marcoslozina.com) y ACME_EMAIL.
+
+{
+	email {$ACME_EMAIL}
+}
+
+{$RAG_DOMAIN} {
+	encode gzip
+	# Headers de seguridad (HSTS lo agrega Caddy con el HTTPS automático).
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+	}
+	reverse_proxy api:8088
+}

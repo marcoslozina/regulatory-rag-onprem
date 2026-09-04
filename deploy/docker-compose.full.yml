@@ -1,0 +1,101 @@
+# Stack de producción a ESCALA (versión full) — Fase 2/transversal.
+#
+# ⚠️ NO se corre en la máquina de desarrollo: vLLM necesita GPU/CUDA y el conjunto
+# pide RAM/CPU de servidor. Esto se despliega en el SERVIDOR del organismo. El
+# código de la app ya soporta todos estos backends por variables de entorno
+# (RAG_LLM_BACKEND/RAG_EMBED_BACKEND/RAG_VECTOR_STORE/RAG_REDIS_URL/RAG_PG_DSN).
+#
+# 100% on-premise: todo en la red interna, sin egress.
+#
+#   docker compose -f deploy/docker-compose.full.yml up -d
+
+services:
+  # --- Inferencia con BATCHING (concurrencia) -------------------------------
+  vllm:                      # GENERACIÓN — requiere GPU NVIDIA
+    image: vllm/vllm-openai:latest
+    command: ["--model", "Qwen/Qwen2.5-7B-Instruct"]   # Apache 2.0 (ver LICENSES.md)
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+    ports: ["8000:8000"]
+    restart: unless-stopped
+
+  tei:                       # EMBEDDINGS con batching (CPU o GPU)
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-latest
+    command: ["--model-id", "nomic-ai/nomic-embed-text-v1.5"]
+    ports: ["8080:80"]
+    restart: unless-stopped
+
+  # --- Estado -------------------------------------------------------------
+  postgres:                  # pgvector (vector store) + auditoría
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: rag
+      POSTGRES_USER: rag
+      # Falla si no se define (no se shippea un password por defecto):
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD en el entorno}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./audit_postgres.sql:/docker-entrypoint-initdb.d/10_audit.sql:ro
+    restart: unless-stopped
+
+  redis:                     # rate-limit distribuido + cola de ingesta
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  keycloak:                  # OIDC / RBAC contra el AD del organismo
+    image: quay.io/keycloak/keycloak:26.0
+    # Importa el realm 'organismo' (roles admin/consultor/readonly + cliente) al
+    # arrancar. En produccion: 'start' con HTTPS y --hostname, NO start-dev.
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?defina KEYCLOAK_ADMIN_PASSWORD}
+    volumes:
+      - ./keycloak/realm-organismo.json:/opt/keycloak/data/import/realm-organismo.json:ro
+    ports: ["8081:8080"]
+    restart: unless-stopped
+
+  # --- App (varias réplicas detrás de un balanceador para HA) ---------------
+  api:
+    build:
+      context: ..
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}   # lo setea deploy.sh; "unknown" en build manual
+    command: ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8088", "--workers", "4"]
+    environment:
+      RAG_LLM_BACKEND: openai
+      RAG_LLM_BASE_URL: http://vllm:8000/v1
+      RAG_LLM_MODEL: Qwen/Qwen2.5-7B-Instruct
+      RAG_EMBED_BACKEND: openai
+      RAG_EMBED_BASE_URL: http://tei:80/v1
+      RAG_VECTOR_STORE: pgvector
+      RAG_PG_DSN: postgresql://rag:${POSTGRES_PASSWORD:?}@postgres:5432/rag
+      RAG_REDIS_URL: redis://redis:6379/0
+      RAG_AUTH_MODE: jwt
+      RAG_JWT_ALGORITHM: RS256
+      RAG_OIDC_JWKS_URL: http://keycloak:8080/realms/organismo/protocol/openid-connect/certs
+    depends_on: [vllm, tei, postgres, redis, keycloak]
+    deploy:
+      replicas: 2            # HA: varias instancias; el estado vive en pg/redis
+    expose: ["8088"]
+    restart: unless-stopped
+
+  caddy:                     # reverse-proxy con HTTPS AUTOMÁTICO (Let's Encrypt)
+    image: caddy:2-alpine
+    environment:
+      RAG_DOMAIN: ${RAG_DOMAIN:?defina RAG_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?defina ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ports: ["80:80", "443:443"]
+    depends_on: [api]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

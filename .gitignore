@@ -1,0 +1,39 @@
+# Índice vectorial persistente de ChromaDB
+chroma_db/
+
+# Entorno virtual
+.venv/
+venv/
+
+# Cache de Python
+__pycache__/
+*.pyc
+
+# Documentos del cliente: NUNCA se versionan
+docs/*.pdf
+docs/*.PDF
+
+# Logs locales de Ollama
+*.log
+
+# Corpus store: contiene el TEXTO de los documentos del organismo. Igual que
+# docs/, NUNCA se versiona (privacidad). Los exports también son del cliente.
+corpus.jsonl
+*.corpus.jsonl
+feedback.jsonl
+
+# Artefactos de tests/cobertura
+.coverage
+.pytest_cache/
+htmlcov/
+
+# Estado del watchdog (runtime)
+.watchdog_state.json
+
+# Secretos de deploy
+.env
+
+# Corpus en bruto descargado de portales oficiales (reproducible desde los
+# manifiestos sources/*.yaml — cada doc tiene su fuente_url). No se versiona.
+corpus_raw/
+REPORTE_CONFIABILIDAD.md

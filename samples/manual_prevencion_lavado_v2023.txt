@@ -1,0 +1,14 @@
+MANUAL DE PREVENCIÓN DE LAVADO DE ACTIVOS Y FINANCIACIÓN DEL TERRORISMO — VERSIÓN 2023
+(Documento de EJEMPLO sintético para demostrar la comparación de versiones — Banco)
+
+Artículo 1.- Objeto. El presente manual establece las políticas y procedimientos de prevención de lavado de activos y financiación del terrorismo (PLA/FT) de la entidad, en cumplimiento de la Ley 25.246, las resoluciones de la Unidad de Información Financiera (UIF) y las normas del Banco Central de la República Argentina.
+
+Artículo 2.- Ámbito de aplicación. Las disposiciones de este manual son de cumplimiento obligatorio para todo el personal de la entidad, sus directivos, y los terceros que actúen en su representación.
+
+Artículo 3.- Debida diligencia del cliente. La entidad deberá identificar y verificar la identidad de sus clientes al inicio de la relación. Para operaciones que superen el umbral establecido por la UIF, se requerirá documentación respaldatoria del origen de los fondos.
+
+Artículo 4.- Reporte de operaciones sospechosas. Toda operación inusual o sospechosa deberá ser reportada al Oficial de Cumplimiento, quien evaluará su remisión a la UIF mediante un Reporte de Operación Sospechosa (ROS) dentro de los plazos legales.
+
+Artículo 5.- Conservación de registros. La entidad conservará la documentación de las operaciones y de la identificación de clientes por el plazo de cinco (5) años, a disposición de la autoridad competente.
+
+Artículo 6.- Capacitación. El personal recibirá capacitación periódica en materia de PLA/FT, conforme al plan anual aprobado por el Oficial de Cumplimiento.

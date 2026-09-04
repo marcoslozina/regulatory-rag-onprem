@@ -1,0 +1,20 @@
+# Job de scrape para que Prometheus levante las métricas del RAG (GET /metrics).
+# Sumar este bloque a `scrape_configs` del prometheus.yml del organismo.
+#
+# /metrics es fail-closed: o se configura RAG_METRICS_TOKEN (recomendado) y se pasa
+# como Bearer acá, o se setea RAG_METRICS_PUBLIC=1 (solo si está tras firewall).
+# Todo on-premise: Prometheus y el RAG en la red interna, sin egress.
+
+scrape_configs:
+  - job_name: rag-onpremise
+    metrics_path: /metrics
+    scheme: http
+    # Si RAG_METRICS_TOKEN está seteado, descomentá y completá:
+    # authorization:
+    #   type: Bearer
+    #   credentials: "<RAG_METRICS_TOKEN>"
+    static_configs:
+      - targets: ["api:8088"]   # nombre del servicio en el compose (o host:puerto interno)
+        labels:
+          app: rag
+          entorno: produccion

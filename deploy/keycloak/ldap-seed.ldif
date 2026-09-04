@@ -1,0 +1,26 @@
+# Siembra del LDAP de PRUEBA (osixia/openldap). Simula el directorio de un organismo:
+# una OU de usuarios, dos usuarios y un grupo de administradores para probar el
+# mapeo de grupo→rol. NO es producción: contraseñas de juguete.
+
+dn: ou=users,dc=organismo,dc=gob,dc=ar
+objectClass: organizationalUnit
+ou: users
+
+dn: uid=jdoe,ou=users,dc=organismo,dc=gob,dc=ar
+objectClass: inetOrgPerson
+uid: jdoe
+cn: Juan Doe
+sn: Doe
+userPassword: demo123
+
+dn: uid=mlopez,ou=users,dc=organismo,dc=gob,dc=ar
+objectClass: inetOrgPerson
+uid: mlopez
+cn: Maria Lopez
+sn: Lopez
+userPassword: demo123
+
+dn: cn=RAG-Admins,ou=users,dc=organismo,dc=gob,dc=ar
+objectClass: groupOfNames
+cn: RAG-Admins
+member: uid=jdoe,ou=users,dc=organismo,dc=gob,dc=ar

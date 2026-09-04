@@ -1,0 +1,32 @@
+# Override para integrar la RAG detrás del Traefik EXISTENTE del server (el que ya
+# enruta contentforge/regwatch/esgpilot/contractai/portal). NO levanta Caddy ni
+# toma 80/443: Traefik descubre la API por labels, la alcanza por la red docker
+# compartida y le emite el cert de Let's Encrypt igual que al resto.
+#
+# Valores tomados del propio server (docker inspect de las apps que ya andan):
+#   red          = traefik-net      certresolver = letsencrypt
+#   entrypoint   = websecure        middleware   = secure-headers@file
+#
+#   docker compose -f deploy/docker-compose.cpu.yml -f deploy/docker-compose.traefik.yml up -d --build
+
+services:
+  api:
+    # La API queda en la red compartida con Traefik (además de la interna para
+    # hablar con ollama/postgres/redis/keycloak). 8088 sigue publicado al host
+    # para debug local; cerralo en el firewall si querés —Traefik la alcanza por
+    # la red interna igual—.
+    networks: [default, traefiknet]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${RAG_TRAEFIK_NET:-traefik-net}
+      traefik.http.routers.rag.rule: Host(`${RAG_DOMAIN:-rag.marcoslozina.com}`)
+      traefik.http.routers.rag.entrypoints: websecure
+      traefik.http.routers.rag.tls: "true"
+      traefik.http.routers.rag.tls.certresolver: ${RAG_TRAEFIK_CERTRESOLVER:-letsencrypt}
+      traefik.http.routers.rag.middlewares: secure-headers@file
+      traefik.http.services.rag.loadbalancer.server.port: "8088"
+
+networks:
+  traefiknet:                 # la red EXTERNA que ya existe (creada por tu Traefik)
+    name: ${RAG_TRAEFIK_NET:-traefik-net}
+    external: true

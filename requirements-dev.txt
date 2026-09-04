@@ -1,0 +1,7 @@
+# Dependencias solo para desarrollo/CI (no necesarias en producción on-premise).
+-r requirements.txt
+pytest>=8.0
+pytest-cov>=4.0
+# Hooks de calidad + escaneo de vulnerabilidades (ver .pre-commit-config.yaml)
+pre-commit>=3.5
+pip-audit>=2.7

@@ -1,0 +1,28 @@
+# Crontab del organismo (crontab de root). Todo on-premise, sin egress.
+# Instalar:  crontab -e   (y pegar estas líneas, ajustando la ruta del repo)
+# Los logs van a /var/log; rotalos con logrotate si crecen.
+
+# Salud cada minuto: alerta a webhook/SMTP INTERNO ante caída y recuperación.
+* * * * * cd /root/proyectos/rag && .venv/bin/python watchdog.py >> /var/log/rag-watchdog.log 2>&1
+
+# Integridad del audit log cada hora: alerta si la cadena de hashes se rompió
+# (posible manipulación del registro Art. 9).
+0 * * * * docker exec deploy-api-1 python watchdog.py --verify-audit >> /var/log/rag-audit-verify.log 2>&1
+
+# Alertas de cambio normativo (centinela del corpus) — TRIGGER #2 (curaduría).
+# Escanea el corpus del tenant y avisa por webhook/SMTP interno si una norma deroga/
+# modifica a otra YA presente. Idempotente (no re-spamea). Pensado para correr tras
+# sumar normas nuevas; del lado de la GOBERNANZA (proveedor), no como egress del
+# organismo air-gapped. Requiere RAG_ALERT_WEBHOOK / RAG_ALERT_SMTP configurados.
+# (Descomentar para activar; ajustar el tenant.)
+# Los avisos del centinela caen en el sink on-prem RAG_ALERT_LOG (/data/alertas.log) y,
+# si está configurado, también a RAG_ALERT_WEBHOOK/SMTP. Regex-only para un barrido rápido/limpio.
+# 0 5 * * * docker exec -e RAG_RELACIONES_NO_LLM=1 deploy-api-1 python alertas.py --tenant default >> /var/log/rag-alertas.log 2>&1
+
+# Backup diario 03:30 UTC: Postgres (pgvector + auditoría) + corpus + audit log.
+# Conserva los últimos RAG_BACKUP_KEEP (default 14).
+30 3 * * * cd /root/proyectos/rag && ./deploy/backup-stack.sh >> /var/log/rag-backup.log 2>&1
+
+# Drill de restore SEMANAL (domingo 04:30): valida que el último backup sea
+# RESTAURABLE (restaura en una DB temporal y verifica), sin tocar producción.
+30 4 * * 0 cd /root/proyectos/rag && ./deploy/restore-drill.sh >> /var/log/rag-restore-drill.log 2>&1
