@@ -2,7 +2,7 @@
 
 > A retrieval-augmented Q&A system for internal regulations and legal documents, built to run **entirely inside an organization's own server** — no data ever leaves the network, and the system **refuses to answer** rather than guess.
 
-**Live demo:** https://rag.marcoslozina.com/app — user `consultor.demo` · password `demo`
+**Demo:** the hosted demo is offline for now. To try it, run it on your own machine: see [Running it](#running-it).
 
 `100% on-premise` · `zero egress` · `citation-grounded` · `abstains when unsure` · `zero software licensing cost`
 
