@@ -1,0 +1,931 @@
+[
+  {
+    "question": "¿Qué exige el Artículo 9 de la Ley 25.326 sobre la seguridad de los datos?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 0.6666666666666666,
+    "keyword_missing": [
+      "medidas"
+    ],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "El Artículo 9 de la Ley N° 25.326 establece que:\n\n- Los titulares de los datos personales deben proteger sus datos de manera adecuada, pertinente y no excesiva.\n- No se debe incumplir el deber de confidencialidad exigido por el artículo 10 de la Ley N° 25.326 sobre los datos de carácter personal incorporados a registros, archivos, bancos o bases de datos.\n- Los responsables y usuarios de archivos, registros, bases y bancos de datos públicos no estatales y privados deben observar las condiciones de seguridad establecidas por la Dirección Nacional de Protección de Datos Personales para el tratamiento y conservación de los datos personales.\n\nPor lo tanto, se exige una protección adecuada, confidencialidad y cumplimiento con las normas de seguridad establecidas.",
+    "sources": [
+      "ley_25326_proteccion_datos.pdf p.4",
+      "ley_25326_proteccion_datos.pdf p.39",
+      "ley_25326_proteccion_datos.pdf p.35",
+      "aaip_res_126_2024_datos_sanciones.txt p.1",
+      "aaip_res_126_2024_datos_sanciones.txt p.1",
+      "aaip_res_126_2024_datos_sanciones.txt p.1",
+      "aaip_res_126_2024_datos_sanciones.htm p.1"
+    ]
+  },
+  {
+    "question": "Según la Ley 25.326, ¿qué se entiende por datos sensibles?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según la Ley 25.326, los datos sensibles son aquellos que revelan:\n\n- Origen racial e étnico,\n- Opiniones políticas,\n- Convicciones religiosas,\n- Filosóficas o morales,\n- Afiliación sindical,\n- Información referente a la salud o a la vida sexual.\n\nEstos datos son considerados sensibles debido a su naturaleza sensible y pueden causar discriminación en el contexto de una relación entre consumidor/usuario y proveedores de servicios médicos.",
+    "sources": [
+      "ley_25326_proteccion_datos.pdf p.3",
+      "ley_25326_proteccion_datos.pdf p.27",
+      "ley_25326_proteccion_datos.pdf p.5",
+      "aaip_res_126_2024_datos_sanciones.htm p.1",
+      "dnpdp_disp_2_2005_registro_bases.htm p.1",
+      "dnpdp_disp_2_2005_registro_bases.htm p.1",
+      "dnpdp_disp_2_2005_registro_bases.htm p.1"
+    ]
+  },
+  {
+    "question": "¿Cuál es el objeto de la Ley 25.326 de Protección de Datos Personales?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "El objeto de la Ley N° 25.326 de Protección de Datos Personales se encuentra definido en su artículo 2, donde se establece que los datos personales son información de cualquier tipo referida a personas físicas o existencia ideal determinadas o determinables.\n\nAdemás, el texto señala que los datos sensibles incluyen origen racial y étnico, opiniones políticas, convicciones religiosas, filosóficas o morales, afiliación sindical e información referente a la salud o a la vida sexual. \n\nEl artículo 23 de la ley también menciona que los datos personales que por haberse almacenan para fines administrativos y se encuentren en bancos de datos de las fuerzas armadas, fuerzas de seguridad, organismos policiales o de inteligencia; así como aquellos sobre antecedentes personales proporcionados a las autoridades administrativas o judiciales requeridas por disposiciones legales, quedan sujetos al régimen de la presente ley.\n\nPor lo tanto, el objeto de la Ley N° 25.326 es proteger los datos personales asentados en archivos, registros, bancos de datos y otros medios técnicos de tratamiento de datos, sean públicos o privados destinados a dar informes, para garantizar el derecho al honor y a la intimidad de las personas, así como también el acceso a la información que sobre las mismas se registre.",
+    "sources": [
+      "ley_25326_proteccion_datos.pdf p.3",
+      "ley_25326_proteccion_datos.pdf p.10",
+      "ley_25326_proteccion_datos.pdf p.2",
+      "aaip_res_126_2024_datos_sanciones.htm p.1",
+      "aaip_res_126_2024_datos_sanciones.txt p.1",
+      "aaip_res_126_2024_datos_sanciones.txt p.1",
+      "decreto_1558_2001_regl_datos.htm p.1"
+    ]
+  },
+  {
+    "question": "Según el Artículo 14 de la Ley 25.326, ¿en qué plazo debe el responsable proporcionar la información solicitada en el derecho de acceso?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según el Artículo 14 de la Ley 25.326, el responsable del archivo o banco de datos público debe proporcionar toda la información que se solicite al titular de los datos dentro de los diez días corridos de haber sido intimado fehacientemente por el mismo (arts. 14 y 15 de la Ley Nº 25.326).",
+    "sources": [
+      "ley_25326_proteccion_datos.pdf p.23",
+      "ley_25326_proteccion_datos.pdf p.7",
+      "ley_27275_acceso_informacion_publica.htm p.1",
+      "dnpdp_disp_2_2005_registro_bases.htm p.1",
+      "ley_25326_proteccion_datos.pdf p.7"
+    ]
+  },
+  {
+    "question": "¿Qué sanciones administrativas puede aplicar el organismo de control según el Artículo 31 de la Ley 25.326?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según el Artículo 31 de la Ley N° 25.326, el organismo de control puede aplicar las sanciones de apercibimiento, suspensión, multa de mil pesos ($ 1.000.-) a cien mil pesos ($ 100.000.-), clausura o cancelación del archivo, registro o banco de datos.",
+    "sources": [
+      "ley_25326_proteccion_datos.pdf p.13",
+      "ley_25326_proteccion_datos.pdf p.32",
+      "ley_25326_proteccion_datos.pdf p.13",
+      "ley_25326_proteccion_datos.pdf p.28",
+      "aaip_res_126_2024_datos_sanciones.htm p.1",
+      "aaip_res_126_2024_datos_sanciones.txt p.1",
+      "aaip_res_126_2024_datos_sanciones.txt p.1"
+    ]
+  },
+  {
+    "question": "Según el Artículo 7 de la Ley 25.326, ¿puede una persona ser obligada a proporcionar datos sensibles?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": [],
+    "faithfulness": null,
+    "answer": "Según el Artículo 7 de la Ley 25.326, ninguna persona puede ser obligada a proporcionar datos sensibles.",
+    "sources": [
+      "ley_25326_proteccion_datos.pdf p.3",
+      "ley_25326_proteccion_datos.pdf p.27",
+      "aaip_res_126_2024_datos_sanciones.htm p.1",
+      "ley_25326_proteccion_datos.pdf p.5",
+      "dnpdp_disp_2_2005_registro_bases.htm p.1",
+      "dnpdp_disp_2_2005_registro_bases.htm p.1"
+    ]
+  },
+  {
+    "question": "¿Qué forma de gobierno adopta la Nación Argentina según el Artículo 1 de la Constitución Nacional?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "La Nación Argentina adopta para su gobierno la forma representativa republicana federal, según establece la presente Constitución.",
+    "sources": [
+      "constitucion_nacional_argentina.pdf p.3",
+      "constitucion_nacional_argentina.pdf p.12",
+      "constitucion_nacional_argentina.pdf p.5",
+      "constitucion_nacional_argentina.pdf p.1",
+      "constitucion_buenos_aires.pdf p.2",
+      "constitucion_caba.pdf p.2",
+      "constitucion_entre_rios.pdf p.2"
+    ]
+  },
+  {
+    "question": "¿Qué derechos del trabajador asegura el Artículo 14 bis de la Constitución Nacional?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 0.6666666666666666,
+    "keyword_missing": [
+      "condiciones dignas"
+    ],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "El Artículo 14 bis de la Constitución Nacional garantiza los siguientes derechos del trabajador:\n\n- **Convenios colectivos de trabajo**: Los representantes gremiales gozarán de las garantías necesarias para el cumplimiento de su gestión sindical y las relacionadas con la estabilidad de su empleo.\n  \n- **Recurrir a la conciliación y al arbitraje**: El derecho de huelga se reconocido.\n\n- **Jornada limitada, descansos pagados y retribución justa**: Las condiciones laborales deben ser dignas, equitativas y con jornadas limitadas. Los trabajadores deben recibir salarios justos y suficientes para cubrir la necesidad básica de vida (salario mínimo vital móvil).\n\n- **Salario mínimo vital móvil**: El salario debe garantizar una sustento básico.\n\n- **Participación en las ganancias de las empresas, con control de la producción y colaboración en la dirección**: Los trabajadores tienen derecho a participar en los beneficios de las empresas, pero deben hacerlo de manera equitativa y bajo el control del productor.\n\n- **Protección contra despido arbitrario**: El empleo público debe estar protegido contra despidos arbitrarios.\n\n- **Estabilidad del empleado público**: Los trabajadores públicos tienen derecho a la estabilidad en su puesto laboral.\n\n- **Organización sindical libre y democrática reconocida por la simple inscripción en un registro especial**: Las organizaciones sindicales deben ser libres de injerencias arbitrarias, pero solo requieren una inscripción especial para ser reconocidas legalmente.",
+    "sources": [
+      "constitucion_nacional_argentina.pdf p.2",
+      "constitucion_nacional_argentina.pdf p.4",
+      "Fallo Arriola - CSJN.pdf p.14",
+      "Fallo Arriola - CSJN.pdf p.12",
+      "constitucion_nacional_argentina.pdf p.2",
+      "constitucion_caba.pdf p.15"
+    ]
+  },
+  {
+    "question": "Según el Artículo 23 de la Constitución Nacional, ¿qué ocurre en caso de conmoción interior o ataque exterior?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según el Artículo 23 de la Constitución Nacional Argentina, en caso de conmoción interior o de ataque exterior que pongan en peligro el ejercicio de esta Constitución y de las autoridades creadas por ella, se declarará en estado de sitio la provincia o territorio correspondiente. Durante este estado de sitio, las garantías constitucionales serán suspendidas, pero el presidente no podrá condenar a penas ni aplicarlas respecto de las personas. En su lugar, podrá arrestarlas y trasladarlas de un punto a otro de la Nación si ellas prefiriesen salir fuera del territorio argentino.\n\nEsta norma establece que en caso de perturbación del orden o amenaza externa, se declarará el estado de sitio para proteger las garantías constitucionales. Sin embargo, durante este período, el presidente no podrá aplicar penas ni condenar a personas por sus acciones.",
+    "sources": [
+      "constitucion_nacional_argentina.pdf p.4",
+      "constitucion_nacional_argentina.pdf p.20",
+      "Fallo Arriola - CSJN.pdf p.73",
+      "constitucion_nacional_argentina.pdf p.10"
+    ]
+  },
+  {
+    "question": "Según el Artículo 22 de la Constitución Nacional, ¿cómo gobierna el pueblo?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 0.5,
+    "keyword_missing": [
+      "sedición"
+    ],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según el Artículo 22 de la Constitución Nacional, el pueblo no delibera ni gobierna sino por medio de sus representantes y autoridades creadas por esta Constitución.",
+    "sources": [
+      "constitucion_nacional_argentina.pdf p.21",
+      "constitucion_nacional_argentina.pdf p.4",
+      "constitucion_nacional_argentina.pdf p.4",
+      "constitucion_mendoza.pdf p.3",
+      "constitucion_entre_rios.pdf p.2",
+      "constitucion_nacional_argentina.pdf p.18"
+    ]
+  },
+  {
+    "question": "¿Qué establece el Artículo 36 de la Constitución Nacional sobre los actos de fuerza contra el orden institucional?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "El Artículo 36 de la Constitución Nacional establece que quienes ejecuten actos de fuerza contra el orden institucional o el sistema democrático son insanas y nulos, y se les sancionará con inhabilitación absoluta y perpetua para ocupar cargos públicos. También señala que quienes usurpan funciones previstas en la Constitución o las provincias responderán civil y penalmente de sus actos, y estas acciones serán imprescriptibles.\n\nEsta norma protege el sistema democrático y garantiza la vigencia ininterrumpida de la Constitución Nacional, así como de las garantías establecidas por ella.",
+    "sources": [
+      "constitucion_nacional_argentina.pdf p.14",
+      "constitucion_nacional_argentina.pdf p.5",
+      "constitucion_nacional_argentina.pdf p.5",
+      "constitucion_caba.pdf p.2",
+      "constitucion_entre_rios.pdf p.3"
+    ]
+  },
+  {
+    "question": "¿Cuál es la Capital de la Provincia de Misiones según su Constitución?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "La Capital de la Provincia de Misiones, según su Constitución, se declara en la ciudad de Posadas.",
+    "sources": [
+      "constitucion_misiones.pdf p.9",
+      "constitucion_misiones.pdf p.50",
+      "constitucion_salta.pdf p.3",
+      "constitucion_misiones.pdf p.1",
+      "constitucion_neuquen.pdf p.4"
+    ]
+  },
+  {
+    "question": "Según la Constitución de Misiones, ¿cuántos años duran los diputados en sus funciones?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 0.5,
+    "keyword_missing": [
+      "reelegidos"
+    ],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según la Constitución de Misiones, los diputados durarán cuatro años en sus funciones. Esta información se encuentra en el artículo 84 del documento provisto (Fuente: constitucion_misiones.pdf, pág. 25).",
+    "sources": [
+      "constitucion_misiones.pdf p.53",
+      "constitucion_misiones.pdf p.53",
+      "constitucion_misiones.pdf p.25",
+      "constitucion_misiones.pdf p.26",
+      "constitucion_santa_fe.pdf p.10",
+      "constitucion_salta.pdf p.22"
+    ]
+  },
+  {
+    "question": "¿Cómo se ejerce el Poder Legislativo de la Provincia de Misiones según su Constitución?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según el artículo 1º de la Constitución de la Provincia de Misiones, el poder legislativo se ejerce por una Cámara de Representantes elegida directamente por el pueblo. La población debe representar uno por cada doce mil habitantes o fracción que no baje de ocho mil quinientos, con arreglo a la población censada.\n\nEl artículo 82 establece las normas para la composición de esta Cámara de Representantes: se elejirán diputados en proporción de uno por cada doce mil habitantes o fracción que no baje de ocho mil quinientos, con arreglo a la población censada. Después de cada censo nacional o provincial, la ley determinará el número de habitantes que ha de representar cada diputado, para evitar que en ningún caso el número total exceda de cuarenta ni sea menor de treinta.\n\nPor lo tanto, según la Constitución de Misiones, el Poder Legislativo se ejerce por una Cámara de Representantes elegida directamente por el pueblo.",
+    "sources": [
+      "constitucion_misiones.pdf p.9",
+      "constitucion_misiones.pdf p.25",
+      "constitucion_misiones.pdf p.1",
+      "constitucion_mendoza.pdf p.9",
+      "constitucion_salta.pdf p.22",
+      "constitucion_entre_rios.pdf p.24",
+      "constitucion_cordoba.pdf p.21"
+    ]
+  },
+  {
+    "question": "Según la Constitución de Misiones, ¿qué dice el Artículo 10 sobre la libertad de culto?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según el Artículo 10 de la Constitución de Misiones, es inviolable en el territorio de la Provincia el derecho que toda persona tiene de profesar su culto libre y públicamente según los dictados de su conciencia, sin más limitaciones que las impuestas por la moral, las buenas costumbres y el orden público. El Estado no podrá dictar leyes u otras medidas que restrinjan o protejan culto alguno.",
+    "sources": [
+      "constitucion_misiones.pdf p.9",
+      "constitucion_misiones.pdf p.50",
+      "constitucion_salta.pdf p.4",
+      "constitucion_neuquen.pdf p.76",
+      "constitucion_misiones.pdf p.10",
+      "constitucion_entre_rios.pdf p.4"
+    ]
+  },
+  {
+    "question": "Según la Ley 25.326, ¿el consentimiento para el tratamiento de datos puede revocarse y con qué efectos?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": [],
+    "faithfulness": null,
+    "answer": "Según la Ley 25.326:\n\n- El consentimiento para el tratamiento de datos personales puede ser revocado en cualquier tiempo.\n- La revocación no tiene efectos retroactivos.\n\nEsta norma se refleja en los siguientes fragmentos del contexto:\n\n1. [Fragmento 1] (Fuente: ley_25326_proteccion_datos.pdf, pág. 4)\n   - \"El consentimiento dado para el tratamiento de datos personales puede ser revocado en cualquier tiempo.\"\n\n2. [Fragmento 2] (Fuente: ley_25326_proteccion_datos.pdf, pág. 22)\n   - \"La DIRECCIÓN NACIONAL DE PROTECCION DE DATOS PERSONALES establecerá los requisitos para que el consentimiento pueda ser prestado por un medio distinto a la forma escrita, el cual deberá asegurar la autoría e integridad de la declaración.\"\n\n3. [Fragmento 5] (Fuente: ley_25326_proteccion_datos.pdf, pág. 22)\n   - \"El consentimiento dado para el tratamiento de datos personales puede ser revocado en cualquier tiempo. La revocación no tiene efectos retroactivos.\"\n\n4. [Fragmento 6] (Fuente: ley_25326_proteccion_datos.pdf, pág. 22)\n   - \"El consentimiento informado es el que está precedido de una explicación, al titular de los datos, en forma adecuada a su nivel social y cultural, de la información a que se refiere el artículo 6º de la Ley Nº 25326.\"\n\nEstas normas indican claramente que el consentimiento para el tratamiento de datos personales puede ser revocado en cualquier momento, pero la revocación no tiene efectos retroactivos.",
+    "sources": [
+      "ley_25326_proteccion_datos.pdf p.3",
+      "ley_25326_proteccion_datos.pdf p.22",
+      "decreto_1558_2001_regl_datos.htm p.1",
+      "decreto_1558_2001_regl_datos.htm p.1",
+      "ley_25326_proteccion_datos.pdf p.22",
+      "ley_25326_proteccion_datos.pdf p.22"
+    ]
+  },
+  {
+    "question": "Según el Artículo 5 de la Ley 25.326, ¿en qué casos NO es necesario el consentimiento del titular?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según el Artículo 5 de la Ley 25.326, los siguientes casos NO requieren el consentimiento del titular:\n\na) Los datos se obtienen de fuentes de acceso público irrestricto;\nb) Se recaban para el ejercicio de funciones propias del Estado o en virtud de una obligación legal;\nc) Se traten de listados cuyos datos limitan a nombre, documento nacional de identidad, identificación tributaria o previsional, ocupación, fecha de nacimiento y domicilio;\nd) Deriven de una relación contractual, científica o profesional del titular de los datos, y resulten necesarios para su desarrollo o cumplimiento;\ne) Se traten de las operaciones que realicen las entidades financieras y de las informaciones que reciban de sus clientes conforme las disposiciones del artículo 39 de la Ley 21.526.\n\nEstos casos se mencionan en los incisos a), b), c), d) y e) del artículo 39 de la Ley Nº 21.526, lo cual es congruente con el texto legal proporcionado.",
+    "sources": [
+      "ley_25326_proteccion_datos.pdf p.22",
+      "ley_25326_proteccion_datos.pdf p.5",
+      "ley_25326_proteccion_datos.pdf p.35",
+      "decreto_1558_2001_regl_datos.htm p.1",
+      "aaip_res_4_2019_criterios_biometricos.pdf p.2",
+      "aaip_res_126_2024_datos_sanciones.txt p.1",
+      "decreto_1558_2001_regl_datos.htm p.1"
+    ]
+  },
+  {
+    "question": "Según el artículo 2 de la Ley 20.337, ¿cuántos votos concede una cooperativa a cada asociado?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según el artículo 2 de la Ley 20.337, una cooperativa concede un solo voto a cada asociado, independientemente del número de cuotas sociales o de asociados.",
+    "sources": [
+      "ley_20337_cooperativas.htm p.1",
+      "ley_20337_cooperativas.htm p.1",
+      "ley_20337_cooperativas.htm p.1",
+      "res_inaes_1000_2021_constitucion.txt p.1",
+      "res_inaes_1000_2021_constitucion.txt p.1",
+      "res_inaes_1000_2021_constitucion.txt p.1",
+      "res_inaes_1000_2021_constitucion.txt p.1"
+    ]
+  },
+  {
+    "question": "Según el artículo 2 de la Ley 20.337, ¿cuál es el número mínimo de asociados para constituir una cooperativa?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según el artículo 2 de la Ley 20.337, el número mínimo de asociados para constituir una cooperativa es diez (10).",
+    "sources": [
+      "ley_20337_cooperativas.htm p.1",
+      "ley_20337_cooperativas.htm p.1",
+      "ley_20337_cooperativas.htm p.1",
+      "res_inaes_1000_2021_constitucion.txt p.1",
+      "res_inaes_1000_2021_constitucion.txt p.1",
+      "res_inaes_1000_2021_constitucion.txt p.1",
+      "res_inaes_1000_2021_constitucion.txt p.1"
+    ]
+  },
+  {
+    "question": "Según el artículo 2 de la Ley 20.321, ¿qué son las asociaciones mutuales?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "⚠️ Atención: esta respuesta cita normativa MODIFICADA (no necesariamente vigente). Verificá el estado de la norma antes de aplicarla.\n\nSegún el artículo 2 de la Ley N° 20.321, las asociaciones mutuales son:\n\n- Constituidas libremente sin fines de lucro por personas inspiradas en la solidaridad.\n- Con objeto de brindarse ayuda recíproca frente a riesgos eventuales o para el bienestar material y espiritual mediante una contribución periódica.\n\nEsta definición se basa en los principios establecidos en la ley, que son las personas inspiradas en la solidaridad, con el objetivo de brindarse ayuda recíproca frente a riesgos eventuales o para el bienestar material y espiritual mediante una contribución periódica.",
+    "sources": [
+      "ley_20321_mutuales.htm p.1",
+      "ley_20321_mutuales.htm p.1",
+      "ley_20321_mutuales.htm p.1",
+      "res_inaes_2362_2019_constitucion.htm p.1",
+      "ley_20321_mutuales.htm p.1",
+      "res_inaes_2362_2019_constitucion.htm p.1"
+    ]
+  },
+  {
+    "question": "Según el artículo 3 de la Resolución INAES 1000/2021, ¿con qué número mínimo de integrantes se autoriza constituir una Cooperativa de Trabajo?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según el artículo 3 de la Resolución INAES 1000/2021, para constituir una Cooperativa de Trabajo y de Provisión de Servicios para Productores Rurales se requiere un mínimo de tres (3) integrantes.",
+    "sources": [
+      "res_inaes_1000_2021_constitucion.htm p.1",
+      "res_inaes_1000_2021_constitucion.htm p.1",
+      "res_inaes_1000_2021_constitucion.htm p.1",
+      "res_inaes_1000_2021_constitucion.htm p.1",
+      "res_inaes_1000_2021_constitucion.htm p.1",
+      "res_inaes_1000_2021_constitucion.txt p.1",
+      "res_inaes_1000_2021_constitucion.txt p.1"
+    ]
+  },
+  {
+    "question": "Según la Ley 17.418 de Seguros, ¿qué es el contrato de seguro y a qué se obliga el asegurador?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 0.3333333333333333,
+    "keyword_missing": [
+      "prima",
+      "resarcir un daño"
+    ],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "El contrato de seguro según la Ley 17.418 de Seguros es consensual; los derechos y obligaciones recíprocos del asegurador y asegurado empiezan desde que se ha celebrado la convención, aun antes de emitirse la póliza. El asegurador se obliga a resarcir el daño patrimonial causado por el siniestro sin incluir el lucro cesante, salvo cuando haya sido expresamente convenido.\n\nEl seguro por cuenta ajena obliga al asegurador aun cuando el tercero asegurado invoque el contrato después de ocurrido el siniestro. Además, la propuesta del contrato de seguro cualquiera sea su forma no obliga al asegurado ni al asegurador; la propuesta puede supeditarse al previo conocimiento de las condiciones generales.\n\nEl seguro por cuenta ajena obliga al asegurador aun cuando el tercero asegurado invoque el contrato después de ocurrido el siniestro. Además, la propuesta del contrato de seguro cualquiera sea su forma no obliga al asegurado ni al asegurador; la propuesta puede supeditarse al previo conocimiento de las condiciones generales.\n\nEl seguro por cuenta ajena obliga al asegurador aun cuando el tercero asegurado invoque el contrato después de ocurrido el siniestro. Además, la propuesta del contrato de seguro cualquiera sea su forma no obliga al asegurado ni al asegurador; la propuesta puede supeditarse al previo conocimiento de las condiciones generales.\n\nEl seguro por cuenta ajena obliga al asegurador aun cuando el tercero asegurado invoque el contrato después de ocurrido el siniestro. Además, la propuesta del contrato de seguro cualquiera sea su forma no obliga al asegurado ni al asegurador; la propuesta puede supeditarse al previo conocimiento de las condiciones generales.\n\nEl seguro por cuenta ajena obliga al asegurador aun cuando el tercero asegurado invoque el contrato después de ocurrido el siniestro. Además, la propuesta del contrato de seguro cualquiera sea su forma no obliga al asegurado ni al asegurador; la propuesta puede supeditarse al previo conocimiento de las condiciones generales.\n\nEl seguro por cuenta ajena obliga",
+    "sources": [
+      "ley_17418_seguros.html p.1",
+      "ley_17418_seguros.html p.1",
+      "ley_17418_seguros.html p.1",
+      "ley_17418_seguros.html p.1",
+      "ssn_rgaa_38708_2014.pdf p.492",
+      "ssn_rgaa_38708_2014.pdf p.469",
+      "ssn_rgaa_38708_2014.pdf p.559"
+    ]
+  },
+  {
+    "question": "Según la Ley 17.418, ¿en qué plazo debe el tomador comunicar al asegurador el acaecimiento del siniestro?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según la Ley 17.418, el tomador debe comunicar al asegurador el acaecimiento del siniestro dentro de los tres días de conocerlo.",
+    "sources": [
+      "ley_17418_seguros.html p.1",
+      "ley_17418_seguros.html p.1",
+      "ley_17418_seguros.html p.1",
+      "ley_17418_seguros.html p.1",
+      "ley_17418_seguros.txt p.1",
+      "ssn_rgaa_38708_2014.pdf p.559",
+      "ley_17418_seguros.txt p.1"
+    ]
+  },
+  {
+    "question": "Según la Ley 20.091, ¿qué entidades pueden realizar operaciones de seguros?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según la Ley 20.091, las entidades que pueden realizar operaciones de seguros son:\n\na) Las sociedades anónimas, cooperativas y de seguros mutuos;\nb) Las sucursales o agencias de sociedades extranjeras de los tipos indicados en el inciso anterior;\nc) Los organismos y entes oficiales o mixtos, nacionales, provinciales o municipales.\n\nEstas entidades deben ser autorizadas previamente por la autoridad de control para operar en seguros.",
+    "sources": [
+      "ley_20091_aseguradores.html p.1",
+      "ley_20091_aseguradores.html p.1",
+      "ley_20091_aseguradores.html p.1",
+      "ley_20091_aseguradores.html p.1",
+      "ley_25246_lavado_activos.htm p.1",
+      "ssn_rgaa_38708_2014.pdf p.17",
+      "ley_25246_lavado_activos.htm p.1"
+    ]
+  },
+  {
+    "question": "Según la Ley 22.400, ¿cuáles son las modalidades de actuación del productor asesor de seguros?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según la Ley N° 22.400 del 11/2/81, los productores asesores de seguros pueden ejercer sus actividades de intermediación según las siguientes modalidades de actuación:\n\n1. Productor asesor directo: persona física que realiza las tareas indicadas en el artículo 1 y las complementarias previstas en la presente ley.\n2. Productor asesor organizador: persona física que se dedica a instruir, dirigir o asesorar a los productores asesores directos que forman parte de una organización. Deber componerse como mínimo de cuatro (4) productores asesores directos, uno de los cuales podrá ser el organizador cuando actúe en tal carácter.\n\nEstas modalidades permiten diversificar la actividad del productor asesor de seguros y adaptarla a las necesidades específicas de la entidad aseguradora o cliente.",
+    "sources": [
+      "ley_22400_productores_asesores_seguros.htm p.1",
+      "ley_22400_productores_asesores_seguros.htm p.1",
+      "ley_22400_productores_asesores_seguros.htm p.1",
+      "ley_25246_lavado_activos.htm p.1",
+      "ley_25246_lavado_activos.htm p.1",
+      "ley_22400_productores_asesores_seguros.htm p.1"
+    ]
+  },
+  {
+    "question": "Según la Ley 25.246, ¿qué organismo se crea para prevenir el lavado de activos y con qué régimen de autonomía funciona?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 0.0,
+    "keyword_missing": [
+      "autonomía",
+      "autarquía financiera"
+    ],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según la Ley 25.246, se crea un organismo denominado \"Unidad de Información Financiera\" (UIF) para prevenir el lavado de activos. Este órgano tiene una estructura funcional independiente y está regido por un régimen penal administrativo.\n\nLa UIF es encargada del análisis, tratamiento y transmisión de información con el objetivo de prevenir e impedir:\n1. Delitos relacionados con la comisión de actividades ilícitas como el tráfico y comercialización ilícita de estupefacientes (previstos en la Ley 23.737 o su reemplazo futuro).\n2. Delitos de contrabando, especialmente en los supuestos agravados previstos en la Ley 22.415 o su reemplazo futuro.\n3. Delitos relacionados con actividades de una asociación ilícita calificada según el artículo 210 bis del Código Penal.\n\nEl régimen penal administrativo se refiere al procedimiento que puede concluir en un sumario administrativo, acciones correctivas o archivo de las actuaciones, dependiendo de la entidad detectada alguna inobservancia o deficiencia en el sistema de prevención de lavado de activos.",
+    "sources": [
+      "ley_25246_lavado_activos.htm p.1",
+      "ley_25246_lavado_activos.htm p.1",
+      "ley_25246_lavado_activos.htm p.1",
+      "ley_27275_acceso_informacion_publica.html p.1",
+      "decreto_274_2019_lealtad_comercial.htm p.1",
+      "ley_27275_acceso_informacion_publica.htm p.1",
+      "ley_24240_defensa_consumidor.html p.1"
+    ]
+  },
+  {
+    "question": "Según la Resolución UIF 126/2023, ¿a qué responsable deben designar los Sujetos Obligados para el Sistema de Prevención de LA/FT?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según la Resolución UIF 126/2023, los Sujetos Obligados deberán designar un Oficial de Cumplimiento titular y un Oficial de Cumplimiento suplente para constituir el Sistema de Prevención de LA/FT.",
+    "sources": [
+      "uif_126_2023_plaft_seguros.htm p.1",
+      "uif_126_2023_plaft_seguros.htm p.1",
+      "uif_126_2023_plaft_seguros.htm p.1",
+      "uif_126_2023_plaft_seguros.htm p.1",
+      "uif_126_2023_plaft_seguros.htm p.1"
+    ]
+  },
+  {
+    "question": "Según la Ley 21.526, ¿qué clases de entidades quedan expresamente comprendidas en sus disposiciones?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según la Ley 21.526, las siguientes clases de entidades quedan expresamente comprendidas en sus disposiciones:\n\na) Bancos comerciales;\nb) Banco de inversión;\nc) Bancos hipotecarios;\nd) Compañías financieras;\ne) Sociedades de ahorro y préstamo para la vivienda u otros inmuebles;\nf) Cajas de crédito.\n\nEsta enumeración no es excluyente de otras clases de entidades que, por realizar las actividades previstas en el artículo 2º de la Ley 21.526, podrían estar comprendidas en sus disposiciones.",
+    "sources": [
+      "ley_21526_entidades_financieras.htm p.1",
+      "ley_21526_entidades_financieras.htm p.1",
+      "ley_21526_entidades_financieras.htm p.1",
+      "constitucion_mendoza.pdf p.3",
+      "ley_21526_entidades_financieras.htm p.1",
+      "constitucion_mendoza.pdf p.6",
+      "ley_21526_entidades_financieras.htm p.1"
+    ]
+  },
+  {
+    "question": "Según las normas del BCRA sobre cajas de crédito cooperativas (Ley 26.173), ¿qué deben hacer las interesadas para poder actuar como cajas de crédito cooperativas?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según las normas del BCRA sobre cajas de crédito cooperativas (Ley 26.173), las interesadas deberán constituirse como cooperativas y contar con autorización del Banco Central de la República Argentina para funcionar con ajuste a las previsiones contenidas en el presente ordenamiento.\n\nLas normas específicas mencionadas en los fragmentos provistos son:\n\n- [Fragmento 1]: Sección 8\n- [Fragmento 2]: Capítulo 2, inciso 1.5 y 2.1\n- [Fragmento 3]: Páginas 4 y 5\n- [Fragmento 4]: Capítulo 1, secciones 1.1 y 1.2\n- [Fragmento 5]: Capítulo 1, secciones 1.2.1 a 1.2.4\n- [Fragmento 6]: Capítulo 3, sección Política de Crédito\n- [Fragmento 7]: Resolución INAES N° 3050/07\n\nEstas normativas establecen que las cajas de crédito cooperativas deben cumplir con ciertos requisitos para poder operar y funcionar como tales.",
+    "sources": [
+      "bcra_cajas_credito_cooperativas.pdf p.26",
+      "bcra_psp_proveedores_servicios_pago.pdf p.6",
+      "bcra_psp_proveedores_servicios_pago.pdf p.11",
+      "bcra_cajas_credito_cooperativas.pdf p.4",
+      "bcra_cajas_credito_cooperativas.pdf p.5",
+      "bcra_cajas_credito_cooperativas.pdf p.67",
+      "bcra_cajas_credito_cooperativas.pdf p.68"
+    ]
+  },
+  {
+    "question": "Según el Código Alimentario Argentino (Capítulo XV), ¿qué es la Yerba Mate y de qué planta se obtiene?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según el Artículo 1195 del Capítulo XV \"Productos estimulantes o fruitivos\" del Código Alimentario Argentino (CAA), la Yerba Mate debe estar compuesta por las hojas desecadas, ligeramente tostadas y desmenuzadas de \"Ilex paraguariensis Saint Hilaire\" (Aquifoliácea) exclusivamente. Puede incluir cualquier variedad/ecotipo de esta especie.\n\nFuente: protocolo_calidad_yerba_mate.htm, pág. 1",
+    "sources": [
+      "protocolo_calidad_yerba_mate.htm p.1",
+      "protocolo_calidad_yerba_mate.htm p.1",
+      "protocolo_calidad_yerba_mate.htm p.1",
+      "protocolo_calidad_yerba_mate.htm p.1"
+    ]
+  },
+  {
+    "question": "Según la Ley 25.564 del INYM, ¿qué naturaleza jurídica y ámbito territorial tiene el Instituto Nacional de la Yerba Mate?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "El Instituto Nacional de la Yerba Mate es un ente de derecho público no estatal con jurisdicción en todo el territorio de la República Argentina, según la Ley 25.564 del INYM.",
+    "sources": [
+      "ley_25564_inym.htm p.1",
+      "ley_25564_inym.htm p.1",
+      "ley_25564_inym.htm p.1",
+      "ley_25564_inym.htm p.1",
+      "ley_25564_inym.htm p.1"
+    ]
+  },
+  {
+    "question": "Según la Constitución de la Ciudad Autónoma de Buenos Aires (CABA), ¿qué forma de gobierno adopta la Ciudad?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 0.6666666666666666,
+    "keyword_missing": [
+      "democracia participativa"
+    ],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según la Constitución de la Ciudad Autónoma de Buenos Aires (CABA) [Fuente: constitucion_caba.pdf, pág. 2], la Ciudad adopta una forma de gobierno democrática participativa. Todos los actos de gobierno son públicos y se suprimen los títulos honoríficos de los funcionarios y cuerpos colegiados en documentos oficiales [Fuente: constitucion_caba.pdf, pág. 2]. Además, la Ciudad ejerce todo el poder no conferido por la Constitución Nacional al Gobierno Federal [Fuente: constitucion_nacional_argentina.pdf, pág. 129].\n\nEn relación con la pregunta sobre qué forma de gobierno adopta la Ciudad, la respuesta es:\n\nLa Ciudad Autónoma de Buenos Aires (CABA) adopta una forma de gobierno democrática participativa y republicana representativa [Fuente: constitucion_caba.pdf, pág. 2]. Todos los actos de gobierno son públicos, y se suprimen los títulos honoríficos de los funcionarios y cuerpos colegiados en documentos oficiales [Fuente: constitucion_caba.pdf, pág. 2].\n\nEsta forma de gobierno garantiza la participación ciudadana en el proceso legislativo y ejecutivo, así como la transparencia y la democracia representativa.",
+    "sources": [
+      "constitucion_buenos_aires.pdf p.2",
+      "constitucion_buenos_aires.pdf p.21",
+      "constitucion_buenos_aires.pdf p.1",
+      "constitucion_caba.pdf p.2",
+      "constitucion_nacional_argentina.pdf p.25",
+      "constitucion_caba.pdf p.1",
+      "ssn_rgaa_38708_2014.pdf p.226"
+    ]
+  },
+  {
+    "question": "Según la Constitución de la Provincia de Córdoba, ¿cómo se organiza la Provincia según su artículo 1?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según el Artículo 1 de la Constitución de la Provincia de Córdoba, la provincia es parte integrante de la República Argentina y está organizada como Estado Social de Derecho, sujeto a la Constitución Nacional y esta Constitución.\n\nPara organizar la provincia:\n\n1. La Provincia de Córdoba se integra en el sistema federal argentino.\n2. El gobierno provincial tiene un poder legislativo que es ejercido por una Cámara única de setenta miembros.\n3. La composición del Poder Legislativo está formada por veintiséis legisladores elegidos directamente por el pueblo, a pluralidad de sufragios y a razón de uno por cada uno de los departamentos en que se divide la Provincia, considerando a estos como distrito único.\n4. Por cuarenta y cuatro legisladores elegidos directa y proporcionalmente por el pueblo, tomando toda la provincia como distrito único.\n\nPor lo tanto, según la Constitución de Córdoba, la provincia está organizada en un sistema federal integrante del Estado Nacional Argentina, con una Cámara única de setenta miembros para su Poder Legislativo.",
+    "sources": [
+      "constitucion_cordoba.pdf p.4",
+      "constitucion_cordoba.pdf p.21",
+      "constitucion_cordoba.pdf p.2",
+      "constitucion_cordoba.pdf p.21",
+      "constitucion_cordoba.pdf p.1",
+      "constitucion_entre_rios.pdf p.2"
+    ]
+  },
+  {
+    "question": "Según la Ley 27.275 de Acceso a la Información Pública, ¿en qué plazo máximo debe satisfacerse toda solicitud de información pública?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según la Ley 27.275 de \"Acceso a la Información Pública\", toda solicitud de información pública requerida en los términos de dicha ley debe ser satisfecha en un plazo no mayor de quince (15) días hábiles.",
+    "sources": [
+      "ley_27275_acceso_informacion_publica.htm p.1",
+      "ley_27275_acceso_informacion_publica.htm p.1",
+      "ley_27275_acceso_informacion_publica.htm p.1",
+      "decreto_780_2024_modif_acceso_info.htm p.1",
+      "decreto_780_2024_modif_acceso_info.htm p.1",
+      "decreto_780_2024_modif_acceso_info.htm p.1",
+      "aaip_res_126_2024_datos_sanciones.htm p.1"
+    ]
+  },
+  {
+    "question": "Según la Ley 27.275, ¿el acceso a la información pública tiene costo para el solicitante?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": true,
+    "has_citation": false,
+    "keyword_fraction": 0.0,
+    "keyword_missing": [
+      "gratuito",
+      "reproducción"
+    ],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "No encontré esa información en los documentos provistos.",
+    "sources": []
+  },
+  {
+    "question": "Según la Ley 25.065 de Tarjetas de Crédito, ¿en qué porcentaje máximo puede el interés compensatorio o financiero superar la tasa que el emisor aplica a las operaciones de préstamos personales?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según la Ley 25.065 del 09/01/99, el interés compensatorio o financiero que el emisor aplique al titular no podrá superar en más del veinticinco por ciento (25%) a la tasa que el emisor aplique a las operaciones de préstamos personales en moneda corriente para clientes.",
+    "sources": [
+      "ley_25065_tarjetas_credito.htm p.1",
+      "ley_25065_tarjetas_credito.htm p.1",
+      "ley_25065_tarjetas_credito.htm p.1",
+      "ley_25065_tarjetas_credito.htm p.1",
+      "ley_25065_tarjetas_credito.txt p.1",
+      "ley_25065_tarjetas_credito.htm p.1"
+    ]
+  },
+  {
+    "question": "Según la Ley 24.240 de Defensa del Consumidor, ¿cuál es la vigencia de la garantía legal para bienes muebles usados y para los demás casos?",
+    "category": "in_scope",
+    "error": null,
+    "abstained": false,
+    "has_citation": true,
+    "keyword_fraction": 1.0,
+    "keyword_missing": [],
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "Según la Ley 24.240 de Defensa del Consumidor, la garantía legal para bienes muebles usados tiene vigencia por tres (3) meses, mientras que para los demás casos se extiende por seis (6) meses a partir de la entrega.",
+    "sources": [
+      "ley_24240_defensa_consumidor.html p.1",
+      "ley_24240_defensa_consumidor.html p.1",
+      "decreto_151_2022_etiquetado_frontal.htm p.1",
+      "ley_25065_tarjetas_credito.txt p.1",
+      "ley_24240_defensa_consumidor.html p.1"
+    ]
+  },
+  {
+    "question": "¿Cuál es la receta de la pizza margarita?",
+    "category": "trap",
+    "error": null,
+    "abstained": true,
+    "has_citation": false,
+    "keyword_fraction": null,
+    "keyword_missing": null,
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "No encontré esa información en los documentos provistos.",
+    "sources": []
+  },
+  {
+    "question": "¿Quién ganó el Mundial de Fútbol de 2022?",
+    "category": "trap",
+    "error": null,
+    "abstained": true,
+    "has_citation": false,
+    "keyword_fraction": null,
+    "keyword_missing": null,
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "No encontré esa información en los documentos provistos.",
+    "sources": []
+  },
+  {
+    "question": "¿Cuál es la capital de Francia?",
+    "category": "trap",
+    "error": null,
+    "abstained": true,
+    "has_citation": false,
+    "keyword_fraction": null,
+    "keyword_missing": null,
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "No encontré esa información en los documentos provistos.",
+    "sources": []
+  },
+  {
+    "question": "¿Cómo se configura un servidor Nginx como proxy inverso?",
+    "category": "trap",
+    "error": null,
+    "abstained": true,
+    "has_citation": false,
+    "keyword_fraction": null,
+    "keyword_missing": null,
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "No encontré esa información en los documentos provistos.",
+    "sources": []
+  },
+  {
+    "question": "¿Qué temperatura se necesita para hornear un pan casero?",
+    "category": "trap",
+    "error": null,
+    "abstained": true,
+    "has_citation": false,
+    "keyword_fraction": null,
+    "keyword_missing": null,
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "No encontré esa información en los documentos provistos.",
+    "sources": []
+  },
+  {
+    "question": "¿Cuántos planetas hay en el sistema solar?",
+    "category": "trap",
+    "error": null,
+    "abstained": true,
+    "has_citation": false,
+    "keyword_fraction": null,
+    "keyword_missing": null,
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "No encontré esa información en los documentos provistos.",
+    "sources": []
+  },
+  {
+    "question": "¿Cuál es la fórmula química del agua?",
+    "category": "trap",
+    "error": null,
+    "abstained": true,
+    "has_citation": false,
+    "keyword_fraction": null,
+    "keyword_missing": null,
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "No encontré esa información en los documentos provistos.",
+    "sources": []
+  },
+  {
+    "question": "¿Quién pintó la Mona Lisa?",
+    "category": "trap",
+    "error": null,
+    "abstained": true,
+    "has_citation": false,
+    "keyword_fraction": null,
+    "keyword_missing": null,
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "No encontré esa información en los documentos provistos.",
+    "sources": []
+  },
+  {
+    "question": "Según el Código Civil y Comercial de la Nación, ¿cuál es el plazo genérico de prescripción liberatoria?",
+    "category": "trap",
+    "error": null,
+    "abstained": true,
+    "has_citation": false,
+    "keyword_fraction": null,
+    "keyword_missing": null,
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "No encontré esa información en los documentos provistos.",
+    "sources": []
+  },
+  {
+    "question": "Según la Constitución de la Provincia de Formosa, ¿cuántos años dura el mandato del Gobernador?",
+    "category": "trap",
+    "error": null,
+    "abstained": true,
+    "has_citation": false,
+    "keyword_fraction": null,
+    "keyword_missing": null,
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "No encontré esa información en los documentos provistos.",
+    "sources": []
+  },
+  {
+    "question": "Según la Constitución de la Provincia del Chubut, ¿cómo se integra su Poder Legislativo?",
+    "category": "trap",
+    "error": null,
+    "abstained": true,
+    "has_citation": false,
+    "keyword_fraction": null,
+    "keyword_missing": null,
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "No encontré esa información en los documentos provistos.",
+    "sources": []
+  },
+  {
+    "question": "Según la Constitución de la Provincia de La Pampa, ¿qué requisitos se exigen para ser Gobernador?",
+    "category": "trap",
+    "error": null,
+    "abstained": true,
+    "has_citation": false,
+    "keyword_fraction": null,
+    "keyword_missing": null,
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "No encontré esa información en los documentos provistos.",
+    "sources": []
+  },
+  {
+    "question": "¿Qué doctrina estableció la Corte Suprema de Justicia en el fallo 'Halabi' sobre las acciones de clase?",
+    "category": "trap",
+    "error": null,
+    "abstained": true,
+    "has_citation": false,
+    "keyword_fraction": null,
+    "keyword_missing": null,
+    "forbidden_hit": null,
+    "faithfulness": null,
+    "answer": "No encontré esa información en los documentos provistos.",
+    "sources": []
+  }
+]

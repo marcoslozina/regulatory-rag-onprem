@@ -1,0 +1,29 @@
+#!/bin/sh
+# Hook de pre-push (mismo patrón que marcoslozina-site / regvault, en local).
+# Corre los checks ANTES de pushear: tests + auditoría de vulnerabilidades +
+# aviso de dependencias desactualizadas. Independiente del CI (que está sujeto a
+# facturación de GitHub) → la red de seguridad vive en tu máquina.
+#
+# Instalar (una vez):  git config core.hooksPath scripts/hooks
+set -e
+
+echo "🔍 Pre-push checks (rag-onpremise)..."
+
+PY=".venv/bin/python"
+[ -x "$PY" ] || PY="python3"
+
+echo "→ Tests..."
+"$PY" -m pytest -q
+
+echo "→ Vulnerabilidades en dependencias (pip-audit)..."
+# chromadb==1.5.9: 3 CVEs ignoradas a propósito (2026-08-25), NO son bump automático —
+# es el vector store de producción, requiere revisión de compatibilidad aparte antes
+# de subir de versión. Sacar de esta lista cuando se resuelva.
+"$PY" -m pip_audit -r requirements.txt -r requirements-dev.txt \
+  --ignore-vuln CVE-2026-45829 \
+  --ignore-vuln CVE-2026-45830 --ignore-vuln CVE-2026-45831 --ignore-vuln CVE-2026-45833
+
+echo "→ Dependencias desactualizadas (informativo, no bloquea)..."
+"$PY" -m pip list --outdated --format=columns 2>/dev/null | head -25 || true
+
+echo "✅ Pre-push OK."
