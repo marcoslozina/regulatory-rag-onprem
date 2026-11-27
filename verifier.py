@@ -17,12 +17,20 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 
 import backends
 import groundingguard
 from ragconfig import LLM_MODEL, LLM_SEED, log
 
-__all__ = ["verifier_enabled", "verify_grounded", "has_verifiable_claim"]
+__all__ = ["verifier_enabled", "verify_grounded", "has_verifiable_claim", "is_yes_no_question"]
+
+# Palabras interrogativas: si aparece alguna al arrancar la pregunta, NO es de sí/no.
+_WH_WORDS = frozenset({
+    "qué", "que", "cuál", "cual", "cuáles", "cuales", "quién", "quien", "quiénes",
+    "quienes", "cómo", "como", "cuándo", "cuando", "dónde", "donde", "cuánto", "cuanto",
+    "cuánta", "cuanta", "cuántos", "cuantos", "cuántas", "cuantas",
+})
 
 _SYS = (
     "Sos un verificador estricto de respuestas legales. Te doy un CONTEXTO y una "
@@ -45,6 +53,18 @@ def has_verifiable_claim(answer: str) -> bool:
     return bool(groundingguard._factual_numbers(answer) or groundingguard._entities(answer))
 
 
+def is_yes_no_question(question: str) -> bool:
+    """¿La pregunta se responde con sí/no? Mira lo que sigue al ÚLTIMO '¿' (así ignora un
+    prefijo como 'Según el Artículo 7 de la Ley X, ¿puede...?') y es de sí/no si ninguna de
+    sus primeras 3 palabras es interrogativa ('¿En qué plazo...?' no lo es)."""
+    q = question or ""
+    i = q.rfind("¿")
+    if i == -1:
+        return False
+    tokens = re.findall(r"\w+", q[i + 1:].lower())[:3]
+    return bool(tokens) and not any(t in _WH_WORDS for t in tokens)
+
+
 def verify_grounded(answer: str, chunks, question: str = "") -> bool:
     """¿La respuesta está respaldada por el contexto recuperado? True = fundamentada
     (dejar pasar); False = el verificador detecta afirmación no respaldada (abstener).
@@ -57,12 +77,23 @@ def verify_grounded(answer: str, chunks, question: str = "") -> bool:
     context = "\n\n".join(getattr(c, "text", c) for c in chunks) if chunks else ""
     if not context:
         return True  # sin contexto no hay nada que verificar (el gate ya decidió antes)
-    if not has_verifiable_claim(answer):
+    yes_no = is_yes_no_question(question)
+    if not has_verifiable_claim(answer) and not yes_no:
         return True  # respuesta sin dato factual → nada que fabricar, no gastamos el LLM
-    user = (
-        f"CONTEXTO:\n{context[:3500]}\n\nRESPUESTA: {answer[:800]}\n\n"
-        "¿El contexto respalda TODO lo afirmado? (SI/NO)"
-    )
+    if yes_no:
+        # Pregunta de sí/no: el riesgo no es un dato inventado sino una conclusión
+        # INVERTIDA (afirma lo contrario de lo que dice la norma). Sin número ni entidad
+        # la guarda no lo ve, así que el verificador corre igual y recibe la pregunta.
+        user = (
+            f"CONTEXTO:\n{context[:3500]}\n\nPREGUNTA: {question[:300]}\n\n"
+            f"RESPUESTA: {answer[:800]}\n\n"
+            "¿El contexto respalda TODO lo afirmado, incluida la conclusión sí/no? (SI/NO)"
+        )
+    else:
+        user = (
+            f"CONTEXTO:\n{context[:3500]}\n\nRESPUESTA: {answer[:800]}\n\n"
+            "¿El contexto respalda TODO lo afirmado? (SI/NO)"
+        )
     try:
         out = backends.chat(_SYS, user, model=LLM_MODEL, temperature=0, seed=LLM_SEED).strip().upper()
     except Exception as exc:  # noqa: BLE001 — fail-open a propósito

@@ -67,6 +67,59 @@ def test_definitional_answer_skips_llm(monkeypatch):
     assert called["n"] == 0  # el LLM NO se llamó
 
 
+# --- trigger por pregunta de sí/no: una inversión no trae número ni entidad ---
+_Q_ART7 = ("Según el Artículo 7 de la Ley 25.326, ¿puede una persona ser obligada "
+           "a proporcionar datos sensibles?")
+_A_ART7 = ("Sí, según el Artículo 7, ninguna persona puede ser obligada a proporcionar datos "
+           "sensibles. Por lo tanto, la respuesta es afirmativa: una persona sí puede ser obligada.")
+
+
+def test_is_yes_no_question():
+    assert verifier.is_yes_no_question(_Q_ART7) is True
+    assert verifier.is_yes_no_question("¿Es obligatorio inscribir la base de datos?") is True
+    assert verifier.is_yes_no_question("¿Qué es el contrato de seguro según la Ley 17.418?") is False
+    assert verifier.is_yes_no_question("Según el Artículo 14, ¿en qué plazo debe responder?") is False
+    assert verifier.is_yes_no_question("¿Cuántos directores exige la ley?") is False
+    assert verifier.is_yes_no_question("explicame el artículo 7") is False
+    assert verifier.is_yes_no_question("") is False
+
+
+def test_yes_no_question_runs_llm_even_without_verifiable_claim(monkeypatch):
+    # la respuesta invertida no tiene número ni entidad: antes el LLM no se llamaba
+    assert verifier.has_verifiable_claim(_A_ART7) is False
+    seen = {}
+    def _spy(sys, user, **k):
+        seen["user"] = user
+        return "NO"
+    monkeypatch.setattr(backends, "chat", _spy)
+    assert verifier.verify_grounded(_A_ART7, [_chunk("1. Ninguna persona puede ser obligada...")],
+                                    _Q_ART7) is False
+    assert "PREGUNTA:" in seen["user"] and "puede una persona" in seen["user"]
+
+
+def test_wh_question_without_claim_still_skips_llm(monkeypatch):
+    called = {"n": 0}
+    def _spy(*a, **k):
+        called["n"] += 1
+        return "NO"
+    monkeypatch.setattr(backends, "chat", _spy)
+    assert verifier.verify_grounded("Los datos sensibles refieren a origen y creencias.",
+                                    [_chunk("datos sensibles: origen racial...")],
+                                    "¿Qué se entiende por datos sensibles?") is True
+    assert called["n"] == 0
+
+
+def test_non_yes_no_prompt_is_unchanged(monkeypatch):
+    seen = {}
+    def _spy(sys, user, **k):
+        seen["user"] = user
+        return "SI"
+    monkeypatch.setattr(backends, "chat", _spy)
+    verifier.verify_grounded("El directorio dura seis años.", [_chunk("...seis años...")],
+                             "¿Cuánto dura el directorio?")
+    assert "PREGUNTA:" not in seen["user"]
+
+
 # --- integración con el answer path ---
 def _patch_gate(monkeypatch, answer_text):
     chunk = _chunk("Los directores duran seis anios en sus funciones.")
