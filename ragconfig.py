@@ -105,13 +105,20 @@ EMBED_QUERY_PREFIX = "search_query: "
 # Umbral de distancia (coseno, rango [0,2]; menor = más relevante). Si el MEJOR
 # chunk recuperado tiene una distancia peor (mayor) que este umbral, el sistema
 # se abstiene SIN llamar al LLM (anti-alucinación). Calibrable por entorno.
-# Calibrado empíricamente tras los Fixes 1+2 (ver script de calibración):
-# in_scope reales caen en [0.15, 0.25]; trampas en [0.34, 0.39]. Hay un hueco
-# limpio entre ambas distribuciones; 0.30 separa con margen a ambos lados.
+# Medido el 23/11/2026 (eval.py, corpus de 54 fuentes públicas, 50 preguntas):
+# las in_scope respondidas caen en [0.117, 0.268]; las trampas que frena este umbral,
+# en [0.330, 0.359]; y 3 trampas lo pasan, con 0.265-0.295 (las frena el LLM, no el gate).
+# NO hay un hueco limpio: una trampa (0.265) queda más cerca que una in_scope respondida
+# (0.268). 0.30 separa a la mayoría de los casos, no a todos; por eso hay más capas.
 MAX_DISTANCE = float(os.environ.get("RAG_MAX_DISTANCE", "0.30"))
 
 # Frase EXACTA de rechazo (debe coincidir con la del SYSTEM_PROMPT y eval.py).
 REFUSAL_PHRASE = "No encontré esa información en los documentos provistos."
+
+
+# Largo máximo (en caracteres) del preámbulo que puede anteceder a la frase de rechazo
+# sin dejar de ser una abstención.
+_MAX_PREAMBLE = 400
 
 
 def is_refusal(text: str) -> bool:
@@ -135,7 +142,16 @@ def is_refusal(text: str) -> bool:
     # abstención. Una respuesta REAL no empieza negando tener la información para
     # después darla. Sin esto, la abstención parafraseada se cuenta como respuesta
     # (trampa "filtrada" en el eval + fuentes citadas espurias en el pipeline).
-    return norm.startswith(phrase)
+    if norm.startswith(phrase):
+        return True
+    # El LLM también puede ANTEPONER un preámbulo corto ("necesitamos consultar los
+    # documentos para encontrar X...") y CERRAR con la frase, a veces entre corchetes. Es
+    # una abstención si no cita nada ("Fuente:") y el preámbulo es corto. Con una cita, o
+    # con un preámbulo largo, sigue siendo una respuesta real.
+    tail = norm.rstrip(" \t\r\n])}\"'»*_")
+    if tail.endswith(phrase) and "fuente:" not in norm:
+        return len(tail) - len(phrase) <= _MAX_PREAMBLE
+    return False
 
 
 class OllamaUnavailableError(RuntimeError):
