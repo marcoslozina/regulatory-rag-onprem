@@ -121,12 +121,23 @@ Automatic HTTPS, backups and a watchdog run via cron. For a GPU box: `RAG_COMPOS
 
 ### Local development
 
+You need [Ollama](https://ollama.com) installed and running (`ollama serve`) on the same machine.
+
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python ingest.py             # ingest the sample docs in samples/
-uvicorn api:app --port 8088  # API + UI at http://localhost:8088
+ollama pull qwen2.5:1.5b && ollama pull nomic-embed-text   # once, ~1.2 GB
+python ingest.py --docs-dir samples                        # index the sample docs
+uvicorn api:app --port 8088                                # API + UI at http://localhost:8088
 ```
+
+Run this way, the vector store is a local Chroma folder (`./chroma_db`). The deployment above uses
+PostgreSQL + pgvector instead: set `RAG_VECTOR_STORE=pgvector` and `RAG_PG_DSN=postgresql://...`
+(see `deploy/env.example`).
+
+To measure it, run `python eval.py` (abstention, citations, faithfulness) and `python gate.py`
+(exits non-zero when a reliability rule fails). The bundled `eval_set.yaml` asks about real Argentine
+laws that are **not** in `samples/`: ingest those documents first, or write your own question set.
 
 ## Documentation
 
