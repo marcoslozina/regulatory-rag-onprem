@@ -2,9 +2,19 @@
 
 > A retrieval-augmented Q&A system for internal regulations and legal documents, built to run **entirely inside an organization's own server** — no data ever leaves the network, and the system **refuses to answer** rather than guess.
 
-**Demo:** the hosted demo is offline for now. To try it, run it on your own machine: see [Running it](#running-it).
-
 `100% on-premise` · `zero egress` · `citation-grounded` · `abstains when unsure` · `zero software licensing cost`
+
+### At a glance
+
+| | |
+|---|---|
+| **Answers from** | Only the documents you load; every claim cites document + page |
+| **Refuses when** | No retrieved chunk is close enough: the LLM is never called |
+| **Runs on** | One server, fully offline (Ollama + PostgreSQL + pgvector) |
+| **Measured** | Included eval run: **13 of 13** out-of-corpus trap questions abstained (`eval_records.json`) |
+| **Demo** | The hosted demo is offline for now. Run it locally: [Running it](#running-it) |
+
+**Quick start (local):** `ollama pull qwen2.5:1.5b && ollama pull nomic-embed-text`, then `python ingest.py --docs-dir samples && uvicorn api:app --port 8088`. Details in [Local development](#local-development).
 
 ---
 
@@ -17,6 +27,9 @@ Public LLM assistants (ChatGPT and similar) can search an organization's documen
 A RAG (Retrieval-Augmented Generation) pipeline that runs **entirely inside the organization's own infrastructure**. It answers strictly from the documents that were loaded, **cites its source** (document + page) for every claim, and **abstains when it doesn't have the answer** — it does not fill the gap with a plausible-sounding guess. No cloud calls, no external APIs, no egress.
 
 ## Architecture
+
+<details>
+<summary><b>Architecture diagram</b> (expand)</summary>
 
 ```mermaid
 flowchart TB
@@ -57,6 +70,8 @@ flowchart TB
     api -->|"audit: who / what / when"| pg
     ops -.->|health checks| api
 ```
+
+</details>
 
 Everything runs on **one server**. Ollama and PostgreSQL are local processes — there is no external network dependency once the models are downloaded.
 
