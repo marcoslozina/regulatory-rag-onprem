@@ -2,6 +2,16 @@
 
 > A retrieval-augmented Q&A system for internal regulations and legal documents, built to run **entirely inside an organization's own server** — no data ever leaves the network, and the system **refuses to answer** rather than guess.
 
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![pgvector](https://img.shields.io/badge/pgvector-RAG%20store-336791)
+![Ollama](https://img.shields.io/badge/Ollama-local%20LLM-000000)
+![Keycloak](https://img.shields.io/badge/Keycloak-OIDC%20%2B%20RBAC-4D4D4D?logo=keycloak&logoColor=white)
+![Traefik](https://img.shields.io/badge/Traefik-HTTPS-24A1C1?logo=traefikproxy&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-rate%20limiting-DC382D?logo=redis&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)
+
 `100% on-premise` · `zero egress` · `citation-grounded` · `abstains when unsure` · `zero software licensing cost`
 
 ### At a glance
