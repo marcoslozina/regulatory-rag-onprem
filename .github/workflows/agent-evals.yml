@@ -32,7 +32,9 @@ jobs:
     timeout-minutes: 30
     services:
       ollama:
-        image: ollama/ollama:0.30.10
+        # Before 0.32.2 it crashes on Intel server CPUs with AMX, which some runners have
+        # (ollama/ollama#17244).
+        image: ollama/ollama:0.32.15
         ports: ["127.0.0.1:11434:11434"]
     env:
       RAG_ALLOW_INSECURE: "1"
