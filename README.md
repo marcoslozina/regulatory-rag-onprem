@@ -2,14 +2,20 @@
 
 > A retrieval-augmented Q&A system for internal regulations and legal documents, built to run **entirely inside an organization's own server** — no data ever leaves the network, and the system **refuses to answer** rather than guess.
 
-![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
+[![CI](https://github.com/marcoslozina/regulatory-rag-onprem/actions/workflows/ci.yml/badge.svg)](https://github.com/marcoslozina/regulatory-rag-onprem/actions/workflows/ci.yml)
+[![Agent evals](https://github.com/marcoslozina/regulatory-rag-onprem/actions/workflows/agent-evals.yml/badge.svg)](https://github.com/marcoslozina/regulatory-rag-onprem/actions/workflows/agent-evals.yml)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-agents-1C3C3C)
+![Ollama](https://img.shields.io/badge/Ollama-local%20LLM-000000)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![pgvector](https://img.shields.io/badge/pgvector-RAG%20store-336791)
-![Ollama](https://img.shields.io/badge/Ollama-local%20LLM-000000)
+![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-425CC7?logo=opentelemetry&logoColor=white)
 ![Keycloak](https://img.shields.io/badge/Keycloak-OIDC%20%2B%20RBAC-4D4D4D?logo=keycloak&logoColor=white)
-![Traefik](https://img.shields.io/badge/Traefik-HTTPS-24A1C1?logo=traefikproxy&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-rate%20limiting-DC382D?logo=redis&logoColor=white)
+![Traefik](https://img.shields.io/badge/Traefik-HTTPS-24A1C1?logo=traefikproxy&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)
 
 `100% on-premise` · `zero egress` · `citation-grounded` · `abstains when unsure` · `zero software licensing cost`
@@ -24,7 +30,27 @@
 | **Measured** | Included eval run: **13 of 13** out-of-corpus trap questions abstained (`eval_records.json`) |
 | **Demo** | The hosted demo is offline for now. Run it locally: [Running it](#running-it) |
 
-**Quick start (local):** `ollama pull qwen2.5:1.5b && ollama pull nomic-embed-text`, then `python ingest.py --docs-dir samples && uvicorn api:app --port 8088`. Details in [Local development](#local-development).
+## Quick start
+
+Needs Python 3.12+ and [Ollama](https://ollama.com) running (`ollama serve`).
+
+```bash
+git clone https://github.com/marcoslozina/regulatory-rag-onprem && cd regulatory-rag-onprem
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+ollama pull qwen2.5:1.5b && ollama pull nomic-embed-text   # once, ~1.2 GB
+python ingest.py --docs-dir samples
+RAG_ALLOW_INSECURE=1 uvicorn api:app --port 8088           # API + UI at http://localhost:8088
+```
+
+```bash
+curl -s localhost:8088/query -H 'content-type: application/json' \
+  -d '{"pregunta": "¿Qué dice el manual sobre la debida diligencia de clientes?"}'
+```
+
+The API refuses to start without authentication unless you set `RAG_ALLOW_INSECURE=1`, which is
+meant for local development only. Production runs with `RAG_AUTH_MODE=jwt` (see
+[Running it](#running-it)). More options in [Local development](#local-development).
 
 ---
 
@@ -119,6 +145,8 @@ A **reliability gate** (`gate.py`) turns this from a manual eyeball check into a
 | Embeddings | `nomic-embed-text` | Apache 2.0 |
 | Vector store | **PostgreSQL + pgvector** | PostgreSQL License |
 | API + UI | **FastAPI** (self-contained web UI, no CDNs) | MIT |
+| Agents (optional) | **LangGraph**: researcher, verifier, rule-based supervisor | MIT |
+| Tracing | **OpenTelemetry**, metadata only | Apache 2.0 |
 | Identity | **Keycloak** (OIDC/JWT + RBAC, multi-tenant) | Apache 2.0 |
 | Rate limiting | **Redis** *(or Valkey for a fully OSI-licensed stack)* | RSALv2 / *BSD* |
 | Reverse proxy / HTTPS | **Traefik** + Let's Encrypt | MIT |
@@ -153,7 +181,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ollama pull qwen2.5:1.5b && ollama pull nomic-embed-text   # once, ~1.2 GB
 python ingest.py --docs-dir samples                        # index the sample docs
-uvicorn api:app --port 8088                                # API + UI at http://localhost:8088
+RAG_ALLOW_INSECURE=1 uvicorn api:app --port 8088           # dev only: no auth; API + UI at http://localhost:8088
 ```
 
 Run this way, the vector store is a local Chroma folder (`./chroma_db`). The deployment above uses
@@ -175,7 +203,12 @@ and only the `pregunta` field (ADR-0006).
 ```bash
 pip install -r requirements-agents.txt
 python ingest.py --docs-dir samples
-python -m agents.evals
+python -m agents.evals                                     # the agent evals
+
+RAG_ALLOW_INSECURE=1 RAG_AGENTS_ENABLED=1 uvicorn api:app --port 8088
+curl -s localhost:8088/query/agents -H 'content-type: application/json' \
+  -d '{"pregunta": "¿Qué dice el manual sobre la debida diligencia de clientes?"}'
+# → "recorrido": ["research", "verify", "finish"], "intentos": 1, with its sources
 ```
 
 Each decision, with the numbers behind it, is in [`docs/adr/`](docs/adr/): LangGraph as the runtime,
