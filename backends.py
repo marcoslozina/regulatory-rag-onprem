@@ -24,6 +24,7 @@ import httpx
 import ollama
 
 import logging_setup
+import tracing
 
 log = logging_setup.get_logger("backends")
 
@@ -106,9 +107,11 @@ def _ollama_options(temperature: float, seed: int) -> dict:
 def chat(system: str, user: str, *, model: str, temperature: float, seed: int) -> str:
     """Genera una respuesta con el backend seleccionado."""
     backend = os.environ.get("RAG_LLM_BACKEND", "ollama").strip().lower()
-    if backend == "openai":
-        return _openai_chat(system, user, model=model, temperature=temperature, seed=seed)
-    return _ollama_chat(system, user, model=model, temperature=temperature, seed=seed)
+    with tracing.span(f"chat {model}", "LLM", {"gen_ai.operation.name": "chat",
+                                               "gen_ai.request.model": model}):
+        if backend == "openai":
+            return _openai_chat(system, user, model=model, temperature=temperature, seed=seed)
+        return _ollama_chat(system, user, model=model, temperature=temperature, seed=seed)
 
 
 def chat_stream(system: str, user: str, *, model: str, temperature: float, seed: int):
@@ -155,6 +158,8 @@ def _ollama_chat(system: str, user: str, *, model: str, temperature: float, seed
             ],
             options=_ollama_options(temperature, seed),
         )
+        tracing.current().set({"gen_ai.usage.input_tokens": resp.get("prompt_eval_count"),
+                               "gen_ai.usage.output_tokens": resp.get("eval_count")})
         return resp["message"]["content"].strip()
     except Exception as exc:  # noqa: BLE001
         raise BackendError(f"Ollama chat falló (modelo '{model}'): {exc}") from exc

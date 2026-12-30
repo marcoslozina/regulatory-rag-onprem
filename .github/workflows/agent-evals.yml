@@ -1,0 +1,63 @@
+# Changes that can alter the agents' behavior: run them for real, with the local model, and
+# block when the gate in agents/evals.py fails (docs/adr/0005).
+name: Agent evals
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - agents/**
+      - samples/**
+      - backends.py
+      - chunking.py
+      - generation.py
+      - groundingguard.py
+      - ingest.py
+      - rag.py
+      - ragconfig.py
+      - retrieval.py
+      - requirements*.txt
+      - .github/workflows/agent-evals.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-evals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      ollama:
+        # Before 0.32.2 it crashes on Intel server CPUs with AMX, which some runners have
+        # (ollama/ollama#17244).
+        image: ollama/ollama:0.32.15
+        ports: ["127.0.0.1:11434:11434"]
+    env:
+      RAG_ALLOW_INSECURE: "1"
+      ANONYMIZED_TELEMETRY: "False"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv venv && uv pip install -r requirements-agents.txt
+      - name: Download the models
+        run: |
+          for model in qwen2.5:1.5b nomic-embed-text; do
+            curl --fail --silent --show-error --retry 5 --retry-connrefused \
+              http://127.0.0.1:11434/api/pull -d "{\"model\": \"$model\", \"stream\": false}"
+          done
+      - run: uv run --no-project python ingest.py --docs-dir samples
+      - run: uv run --no-project python -m agents.evals --output evals.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: agent-evals
+          path: evals.json
+          if-no-files-found: ignore
