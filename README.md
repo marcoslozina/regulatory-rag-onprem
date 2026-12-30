@@ -164,6 +164,22 @@ To measure it, run `python eval.py` (abstention, citations, faithfulness) and `p
 (exits non-zero when a reliability rule fails). The bundled `eval_set.yaml` asks about real Argentine
 laws that are **not** in `samples/`: ingest those documents first, or write your own question set.
 
+## Agents: researcher, verifier and supervisor
+
+An optional agent run on top of the pipeline: one agent searches and drafts, another checks the
+draft against the evidence, and a supervisor written in code picks the next step, allows one retry
+and abstains when no draft is approved. Not wired to the API yet.
+
+```bash
+pip install -r requirements-agents.txt
+python ingest.py --docs-dir samples
+python -m agents.evals
+```
+
+Each decision, with the numbers behind it, is in [`docs/adr/`](docs/adr/): LangGraph as the runtime,
+why the supervisor is not an LLM, the fail-closed verifier, metadata-only OpenTelemetry traces, and
+the evals, including the errors they missed at first.
+
 ## Documentation
 
 | Doc | What it covers |
