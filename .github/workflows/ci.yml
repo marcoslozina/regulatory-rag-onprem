@@ -1,0 +1,30 @@
+# Every change: lint, types and tests, with fake agents. No model, so it takes little time.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv venv && uv pip install -r requirements-agents.txt pytest==9.2.0 ruff==0.17.8 mypy==2.5.0
+      - run: uv run --no-project ruff check --ignore E402 agents tracing.py tests/test_agents.py tests/test_agent_evals.py tests/test_tracing.py
+      - run: uv run --no-project mypy --strict --ignore-missing-imports --follow-imports=silent agents tracing.py
+      - run: uv run --no-project python -m pytest -q
