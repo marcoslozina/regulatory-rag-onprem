@@ -25,6 +25,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv venv && uv pip install -r requirements-agents.txt pytest==9.2.0 ruff==0.17.8 mypy==2.5.0
-      - run: uv run --no-project ruff check --ignore E402 agents tracing.py tests/test_agents.py tests/test_agent_evals.py tests/test_tracing.py
-      - run: uv run --no-project mypy --strict --ignore-missing-imports --follow-imports=silent agents tracing.py
+      - run: uv run --no-project ruff check --ignore E402 agents tracing.py agents_api.py tests/test_agents.py tests/test_agent_evals.py tests/test_tracing.py tests/test_agents_api.py
+      - run: uv run --no-project mypy --strict --ignore-missing-imports --follow-imports=silent agents tracing.py agents_api.py
       - run: uv run --no-project python -m pytest -q

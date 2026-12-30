@@ -59,6 +59,7 @@ class RedisRateLimiter:
 
 _limiter = None
 _login_limiter = None
+_agents_limiter = None
 
 
 def _build(per_min: int):
@@ -83,8 +84,18 @@ def get_login_limiter():
     return _login_limiter
 
 
+def get_agents_limiter() -> TokenBucket | RedisRateLimiter:
+    """Limiter for /query/agents, separate and lower: one agent run makes up to four model
+    calls, against one for /query. Keyed by user. Default 10/min (docs/adr/0006)."""
+    global _agents_limiter
+    if _agents_limiter is None:
+        _agents_limiter = _build(int(os.environ.get("RAG_AGENTS_RATELIMIT_PER_MIN", "10")))
+    return _agents_limiter
+
+
 def reset_limiter() -> None:
     """Reinicia los singletons (para tests / recarga de config)."""
-    global _limiter, _login_limiter
+    global _limiter, _login_limiter, _agents_limiter
     _limiter = None
     _login_limiter = None
+    _agents_limiter = None
