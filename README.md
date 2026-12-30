@@ -168,7 +168,9 @@ laws that are **not** in `samples/`: ingest those documents first, or write your
 
 An optional agent run on top of the pipeline: one agent searches and drafts, another checks the
 draft against the evidence, and a supervisor written in code picks the next step, allows one retry
-and abstains when no draft is approved. Not wired to the API yet.
+and abstains when no draft is approved. Over HTTP it is `POST /query/agents`, off unless
+`RAG_AGENTS_ENABLED=1`: same roles, tenant isolation and audit as `/query`, its own rate limit,
+and only the `pregunta` field (ADR-0006).
 
 ```bash
 pip install -r requirements-agents.txt
@@ -177,8 +179,8 @@ python -m agents.evals
 ```
 
 Each decision, with the numbers behind it, is in [`docs/adr/`](docs/adr/): LangGraph as the runtime,
-why the supervisor is not an LLM, the fail-closed verifier, metadata-only OpenTelemetry traces, and
-the evals, including the errors they missed at first.
+why the supervisor is not an LLM, the fail-closed verifier, metadata-only OpenTelemetry traces,
+the evals, including the errors they missed at first, and the HTTP endpoint.
 
 ## Documentation
 

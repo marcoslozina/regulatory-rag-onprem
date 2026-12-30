@@ -25,6 +25,7 @@ from fastapi.responses import StreamingResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel, Field
 
+import agents_api
 import audit
 import auth
 import cache
@@ -117,6 +118,8 @@ app = FastAPI(
 
 # Interfaz web self-contained (landing, /status, /docs, /app + /login). CSP/air-gap safe.
 app.include_router(webui.router)
+# POST /query/agents: agent run with verifier. Off unless RAG_AGENTS_ENABLED=1 (docs/adr/0006).
+app.include_router(agents_api.router)
 
 
 # Cabeceras de seguridad emitidas por la PROPIA app (defense-in-depth: no dependen
