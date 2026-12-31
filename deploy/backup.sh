@@ -4,9 +4,8 @@
 #
 # Respalda lo que NO se puede regenerar trivialmente:
 #   - corpus.jsonl  (capa 1: chunks parseados — el trabajo CARO de ingesta)
-#   - chroma_db/    (índice vectorial, si se usa el backend embebido)
 #   - audit.log     (registro de auditoría Art. 9 — inmodificable)
-#   - Postgres dump (si se usa pgvector / auditoría en DB)
+#   - Postgres dump (índice vectorial y auditoría en DB)
 #
 # Uso:  ./deploy/backup.sh [DESTINO]   (default ./backups)
 # Recomendado: cifrar el resultado (LUKS o gpg) y rotar. Ver DEPLOYMENT_COMPLIANCE.md §7.
@@ -22,9 +21,6 @@ echo "==> Respaldando estado en $OUT"
 
 # Capa 1 (corpus) — lo más valioso (parseo reutilizable)
 [ -f "$ROOT/corpus.jsonl" ] && cp "$ROOT/corpus.jsonl" "$OUT/" && echo "  ✓ corpus.jsonl"
-
-# Índice embebido (si aplica)
-[ -d "$ROOT/chroma_db" ] && tar czf "$OUT/chroma_db.tar.gz" -C "$ROOT" chroma_db && echo "  ✓ chroma_db"
 
 # Auditoría
 [ -f "$ROOT/audit.log" ] && cp "$ROOT/audit.log" "$OUT/" && echo "  ✓ audit.log"

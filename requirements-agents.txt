@@ -2,6 +2,6 @@
 -r requirements.txt
 langgraph==1.3.6
 PyYAML>=6.0
-# Traces (docs/adr/0004). The SDK already comes with chromadb; pinned to match the exporter.
+# Traces (docs/adr/0004). SDK pinned to match the exporter.
 opentelemetry-sdk==1.46.2
 opentelemetry-exporter-otlp-proto-http==1.46.2

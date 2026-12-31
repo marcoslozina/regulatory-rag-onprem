@@ -184,9 +184,15 @@ python ingest.py --docs-dir samples                        # index the sample do
 RAG_ALLOW_INSECURE=1 uvicorn api:app --port 8088           # dev only: no auth; API + UI at http://localhost:8088
 ```
 
-Run this way, the vector store is a local Chroma folder (`./chroma_db`). The deployment above uses
-PostgreSQL + pgvector instead: set `RAG_VECTOR_STORE=pgvector` and `RAG_PG_DSN=postgresql://...`
-(see `deploy/env.example`).
+The vector store is PostgreSQL + pgvector, also when running locally. A throwaway one:
+
+```bash
+docker run -d --name rag-pg -e POSTGRES_PASSWORD=rag -p 127.0.0.1:5433:5432 pgvector/pgvector:pg17
+export RAG_PG_DSN=postgresql://postgres:rag@127.0.0.1:5433/postgres
+```
+
+Set `RAG_PG_DSN` before running `ingest.py`. An index built with an earlier Chroma version is not
+read any more: rebuild it with `python ingest.py --reindex`.
 
 To measure it, run `python eval.py` (abstention, citations, faithfulness) and `python gate.py`
 (exits non-zero when a reliability rule fails). The bundled `eval_set.yaml` asks about real Argentine

@@ -2,7 +2,7 @@
 
 Lee todos los PDFs en la carpeta 'docs/', extrae el texto página por página
 con PyMuPDF, los divide en chunks con solapamiento, los embebe con
-nomic-embed-text (vía Ollama) y los persiste en ChromaDB embebido.
+nomic-embed-text (vía Ollama) y los persiste en Postgres + pgvector.
 
 Uso:
     python ingest.py            # indexa docs/ (incremental por archivo)
@@ -20,7 +20,7 @@ import sys
 from collections import Counter
 
 # Telemetría desactivada de forma defensiva, antes de importar cualquier
-# librería que pueda inicializar clientes con telemetría (ChromaDB → Posthog,
+# librería que pueda inicializar clientes con telemetría (p. ej. Posthog,
 # HuggingFace/Transformers). Cinturón y tiradores: el firewall ya bloquea
 # el egress, pero igual lo apagamos en la app.
 os.environ.setdefault("ANONYMIZED_TELEMETRY", "FALSE")
@@ -486,8 +486,8 @@ def main() -> int:
         return 0
 
     if args.reset:
-        # Vaciar el índice de forma AGNÓSTICA del backend (chroma o pgvector). Antes
-        # usaba delete_collection() —solo Chroma—, que con pgvector dejaba huérfanos.
+        # Vaciar el índice de forma AGNÓSTICA del backend (la interfaz
+        # `VectorStore`).
         try:
             rag.get_store().clear()
             print("Índice vectorial anterior vaciado (--reset).")
@@ -533,7 +533,6 @@ def main() -> int:
     print(f"\nListo. {total_chunks} chunks indexados en total.")
     print(f"Total en la colección: {store.count()} chunks.")
     print(f"Corpus store (capa reutilizable): {corpus.count()} chunks en {corpus.store_path()}")
-    print(f"Índice persistido en: {rag.CHROMA_DIR}")
 
     # Verificación de cobertura: ningún documento con texto puede quedar sin chunks.
     missing = verify_coverage(store, doc_paths)

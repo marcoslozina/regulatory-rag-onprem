@@ -1,6 +1,6 @@
 """Tests de la lógica de los add-ons (búsqueda exhaustiva, comparación de versiones,
 multi-formato, stats del dashboard, clear del store). Herméticos: sin Ollama, sin
-pgvector, sin Chroma real (colección falsa / corpus monkeypatcheado).
+pgvector, sin base real (corpus monkeypatcheado).
 """
 import json
 import os
@@ -208,6 +208,9 @@ def test_answer_question_acota_por_source(monkeypatch):
         cap["source"] = source
         return [chunk]
 
+    store = type("_Store", (), {"count": lambda self: 1})()  # sin base: retrieve es falso
+    monkeypatch.setattr(retrieval, "get_store", lambda: store)
+    monkeypatch.setattr(retrieval, "hybrid_rerank", lambda q, chunks, **k: chunks)
     monkeypatch.setattr(retrieval, "retrieve", fake_retrieve)
     monkeypatch.setattr(generation, "generate_answer", lambda *a, **k: "ok (Fuente: constitucion_cordoba.pdf, pág. 1).")
     ans = rag.answer_question("¿gobernador?", source="constitucion_cordoba.pdf")
@@ -217,13 +220,6 @@ def test_answer_question_acota_por_source(monkeypatch):
     cap["source"] = "SIN_TOCAR"
     rag.answer_question("¿gobernador?")  # sin source → recomputa
     assert cap["source"] is None
-
-
-def test_chroma_where_multi_clave_usa_and():
-    assert vectorstore._chroma_where(None) is None
-    assert vectorstore._chroma_where({"tenant": "t"}) == {"tenant": "t"}
-    w = vectorstore._chroma_where({"tenant": "t", "source": "x.pdf"})
-    assert w == {"$and": [{"tenant": "t"}, {"source": "x.pdf"}]}
 
 
 def test_delete_document(monkeypatch):
@@ -405,48 +401,6 @@ def test_list_documents(monkeypatch):
     assert rag.list_documents() == ["a.pdf", "b.pdf"]
 
 
-# --- lexical_search (fallback Chroma) y clear --------------------------------
-
-
-class FakeCollection:
-    def __init__(self):
-        self.deleted = None
-        self._docs = {
-            "1": ("La ley protege los datos personales sensibles.", {"source": "ley.pdf", "page": 1}),
-            "2": ("El procedimiento administrativo general.", {"source": "ley.pdf", "page": 2}),
-            "3": ("Datos, datos y más datos en este fragmento.", {"source": "x.pdf", "page": 5}),
-        }
-
-    def get(self, include=None):
-        ids = list(self._docs)
-        if include == []:
-            return {"ids": ids}
-        return {
-            "ids": ids,
-            "documents": [self._docs[i][0] for i in ids],
-            "metadatas": [self._docs[i][1] for i in ids],
-        }
-
-    def delete(self, ids):
-        self.deleted = ids
-        for i in ids:
-            self._docs.pop(i, None)
-
-
-def test_lexical_search_fallback_rankea_por_frecuencia():
-    store = vectorstore.ChromaVectorStore(FakeCollection())
-    hits = store.lexical_search("datos", top_k=10)
-    assert hits, "debe encontrar menciones de 'datos'"
-    # El fragmento con más ocurrencias ('datos' x3) va primero.
-    assert hits[0].metadata["source"] == "x.pdf"
-    assert all(h.distance > 0 for h in hits)
-
-
-def test_lexical_search_filtra_por_termino_corto():
-    store = vectorstore.ChromaVectorStore(FakeCollection())
-    assert store.lexical_search("de", top_k=10) == []  # términos <=2 chars se ignoran
-
-
 # --- operadores booleanos (+obligatorio, -excluir, prefijo*) ------------------
 
 
@@ -458,57 +412,7 @@ def test_parse_search_query_reconoce_modificadores():
     assert by_text["banc"].prefix and not by_text["banc"].required and not by_text["banc"].excluded
 
 
-def test_lexical_search_operador_requerido_exige_ambos_terminos():
-    store = vectorstore.ChromaVectorStore(FakeCollection())
-    # doc "1" tiene datos Y sensibles; doc "3" tiene datos pero NO sensibles.
-    hits = store.lexical_search("+datos +sensibles", top_k=10)
-    assert {h.metadata["source"] for h in hits} == {"ley.pdf"}
-
-
-def test_lexical_search_operador_excluir_descarta_coincidencias():
-    store = vectorstore.ChromaVectorStore(FakeCollection())
-    # doc "1" (ley.pdf) tiene "sensibles"; doc "3" (x.pdf) no lo tiene.
-    hits = store.lexical_search("datos -sensibles", top_k=10)
-    assert {h.metadata["source"] for h in hits} == {"x.pdf"}
-
-
-def test_lexical_search_prefijo_se_comporta_como_substring():
-    store = vectorstore.ChromaVectorStore(FakeCollection())
-    # "dat*" sin la estrella matchea igual que "datos" (substring ya es prefijo).
-    con_estrella = {h.metadata["source"] for h in store.lexical_search("dat*", top_k=10)}
-    sin_estrella = {h.metadata["source"] for h in store.lexical_search("datos", top_k=10)}
-    assert con_estrella == sin_estrella == {"ley.pdf", "x.pdf"}
-
-
-def test_lexical_search_solo_exclusion_sin_positivo_devuelve_vacio():
-    store = vectorstore.ChromaVectorStore(FakeCollection())
-    assert store.lexical_search("-datos", top_k=10) == []
-
-
 # --- sinónimos (sigla ↔ nombre completo, sinonimos.yaml) ----------------------
-
-
-class FakeCollectionSiglas:
-    """Un doc sólo con la sigla, otro sólo con el nombre completo — separados a
-    propósito para que un match cruzado sólo sea posible vía sinónimos."""
-
-    def __init__(self):
-        self._docs = {
-            "1": ("La AAIP dictó una resolución sobre sanciones.", {"source": "sigla.pdf"}),
-            "2": ("La Agencia de Acceso a la Información Pública informó plazos.",
-                  {"source": "nombre.pdf"}),
-            "3": ("Un documento sin relación con ninguno de los dos.", {"source": "otro.pdf"}),
-        }
-
-    def get(self, include=None):
-        ids = list(self._docs)
-        if include == []:
-            return {"ids": ids}
-        return {
-            "ids": ids,
-            "documents": [self._docs[i][0] for i in ids],
-            "metadatas": [self._docs[i][1] for i in ids],
-        }
 
 
 @pytest.fixture
@@ -534,36 +438,6 @@ def test_parse_search_query_expande_frase_completa_a_sigla(synonym_group):
     terms = vectorstore.parse_search_query("agencia de acceso a la información pública")
     texts = {t.text for t in terms}
     assert "aaip" in texts  # boost inverso: nombre completo → sigla
-
-
-def test_lexical_search_sigla_encuentra_doc_con_solo_nombre_completo(synonym_group):
-    store = vectorstore.ChromaVectorStore(FakeCollectionSiglas())
-    hits = store.lexical_search("aaip", top_k=10)
-    fuentes = {h.metadata["source"] for h in hits}
-    assert fuentes == {"sigla.pdf", "nombre.pdf"}  # ambos, no sólo el literal
-
-
-def test_lexical_search_nombre_completo_encuentra_doc_con_solo_sigla(synonym_group):
-    store = vectorstore.ChromaVectorStore(FakeCollectionSiglas())
-    hits = store.lexical_search("agencia de acceso a la información pública", top_k=10)
-    fuentes = {h.metadata["source"] for h in hits}
-    assert "sigla.pdf" in fuentes  # el boost inverso trae el doc que sólo tiene "AAIP"
-
-
-def test_lexical_search_requerido_con_sinonimo_ok_con_cualquier_variante(synonym_group):
-    store = vectorstore.ChromaVectorStore(FakeCollectionSiglas())
-    # +aaip obligatorio: lo satisface "aaip" O el nombre completo (OR interno).
-    hits = store.lexical_search("+aaip", top_k=10)
-    fuentes = {h.metadata["source"] for h in hits}
-    assert fuentes == {"sigla.pdf", "nombre.pdf"}
-
-
-def test_clear_borra_todos_los_ids():
-    fc = FakeCollection()
-    store = vectorstore.ChromaVectorStore(fc)
-    store.clear()
-    assert set(fc.deleted) == {"1", "2", "3"}
-    assert store.ids() == []  # tras clear, la colección queda vacía
 
 
 # --- audit.stats (dashboard) -------------------------------------------------

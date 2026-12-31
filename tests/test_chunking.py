@@ -1,6 +1,6 @@
 """Tests de chunking estructural (rag.chunk_document y helpers).
 
-Funciones puras, sin Ollama ni ChromaDB. Cubren la lógica que más riesgo tiene:
+Funciones puras, sin Ollama ni base. Cubren la lógica que más riesgo tiene:
 corte por artículo, sub-división por oración, offsets correctos y el fallback
 para texto sin estructura normativa.
 """

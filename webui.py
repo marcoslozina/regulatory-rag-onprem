@@ -232,7 +232,7 @@ def landing() -> HTMLResponse:
 # --- Estado del servicio (server-rendered, con auto-refresh) -----------------
 @router.get("/status", include_in_schema=False)
 def status_page() -> HTMLResponse:
-    backend = os.environ.get("RAG_VECTOR_STORE", "chroma")
+    backend = rag.active_vector_store()
     modelo = os.environ.get("RAG_LLM_MODEL", "—")
     embed = os.environ.get("RAG_EMBED_MODEL", "—")
     try:

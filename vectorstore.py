@@ -1,14 +1,11 @@
 """Abstracción de vector store (Fase 2.1).
 
 Desacopla la recuperación del backend concreto detrás de la interfaz
-`VectorStore`. Hoy: `ChromaVectorStore` (embebido o servidor HTTP). La costura
-permite sumar un adapter pgvector/Qdrant con HÍBRIDO NATIVO (vectorial + léxico
-en un solo motor) cuando el corpus pase de decenas de miles de chunks y el
-BM25-en-RAM deje de escalar. Seleccionable por `RAG_VECTOR_STORE` (default
-'chroma').
+`VectorStore`. Hoy: `pgvector_store.PgVectorStore` (Postgres, híbrido nativo).
+La costura permite sumar otro adapter (p. ej. Qdrant). Seleccionable por
+`RAG_VECTOR_STORE` (default 'pgvector').
 
-Este módulo NO importa rag.py (evita ciclo): rag construye el store y le pasa la
-colección. El parámetro `where` de `query()` deja lista la Fase 2.2 (filtrado por
+Este módulo NO importa rag.py (evita ciclo). El parámetro `where` de `query()` deja lista la Fase 2.2 (filtrado por
 tenant/rol) sin tener que reabrir la interfaz.
 """
 from __future__ import annotations
@@ -141,117 +138,3 @@ class VectorStore(Protocol):
     def lexical_search(
         self, query_text: str, top_k: int = 200, where: dict | None = None
     ) -> list[QueryHit]: ...  # búsqueda EXHAUSTIVA léxica (todas las menciones); distance = score
-
-
-def _chroma_where(where):
-    """Convierte un filtro plano {k:v} al formato de Chroma. Con 2+ claves usa
-    $and (Chroma no acepta varias claves top-level). Ignora valores None.
-
-    Un valor lista/tupla/set se traduce a `$in` (p. ej. tenant base + privado del
-    organismo: {"tenant": ["default", "acme"]} → {"tenant": {"$in": [...]}})."""
-    def _wrap(v):
-        return {"$in": list(v)} if isinstance(v, (list, tuple, set)) else v
-    items = [(k, _wrap(v)) for k, v in (where or {}).items() if v is not None]
-    if not items:
-        return None
-    if len(items) == 1:
-        return {items[0][0]: items[0][1]}
-    return {"$and": [{k: v} for k, v in items]}
-
-
-class ChromaVectorStore:
-    """Adapter sobre una colección de ChromaDB (embebida o HTTP)."""
-
-    def __init__(self, collection):
-        self._c = collection
-
-    def count(self) -> int:
-        return self._c.count()
-
-    def ids(self) -> list[str]:
-        # Sólo ids: barato, para la firma de invalidación del cache BM25.
-        return self._c.get(include=[]).get("ids") or []
-
-    def query(self, embedding, top_k, where=None):
-        res = self._c.query(
-            query_embeddings=[embedding],
-            n_results=top_k,
-            where=_chroma_where(where),
-            include=["documents", "metadatas", "distances"],
-        )
-        docs = (res.get("documents") or [[]])[0]
-        metas = (res.get("metadatas") or [[]])[0]
-        dists = (res.get("distances") or [[]])[0]
-        return [
-            QueryHit(document=d, metadata=(m or {}), distance=float(dist))
-            for d, m, dist in zip(docs, metas, dists)
-        ]
-
-    def all_records(self):
-        data = self._c.get(include=["documents", "metadatas"])
-        return (
-            data.get("ids") or [],
-            data.get("documents") or [],
-            data.get("metadatas") or [],
-        )
-
-    def upsert(self, ids, documents, embeddings, metadatas) -> None:
-        self._c.upsert(
-            ids=ids, documents=documents, embeddings=embeddings, metadatas=metadatas
-        )
-
-    def clear(self) -> None:
-        # Borra todos los documentos (mantiene la colección). Idempotente.
-        existing = self.ids()
-        if existing:
-            self._c.delete(ids=existing)
-
-    def delete_source(self, source: str, tenant: str = "default") -> None:
-        # Borra todos los chunks de un documento (source) del tenant dado.
-        self._c.delete(where={"$and": [{"source": source}, {"tenant": tenant}]})
-
-    def lexical_search(self, query_text, top_k=200, where=None):
-        # Fallback léxico para Chroma (sin FTS nativo): escaneo por término sobre
-        # todos los registros. Para el corpus de un organismo es suficiente; a gran
-        # escala, el backend pgvector usa tsvector nativo.
-        #
-        # `.count()` es substring, no palabra exacta → ya se comporta como prefijo
-        # ("banc" ya matchea "banco"/"bancos"): el modificador `*` no necesita lógica
-        # aparte acá, `parse_search_query` ya lo deja sin la '*' en `.text`.
-        #
-        # Cada término puede expandirse a un GRUPO de variantes (sigla ↔ nombre
-        # completo, ver `SearchTerm.variants` / sinonimos.yaml) — el conteo suma/
-        # exige OR internamente entre las variantes del mismo término.
-        ids, docs, metas = self.all_records()
-        parsed = parse_search_query(query_text)
-        required = [t for t in parsed if t.required]
-        excluded = [t for t in parsed if t.excluded]
-        optional = [t for t in parsed if not t.required and not t.excluded]
-        if not required and not optional:
-            return []  # sólo exclusiones: no hay nada positivo que matchear
-        tenant = (where or {}).get("tenant")
-        # tenant puede ser str (uno) o lista/set (base + privado del organismo).
-        allowed = (set(tenant) if isinstance(tenant, (list, tuple, set))
-                   else ({tenant} if tenant is not None else None))
-        # `source` (opcional): acota el léxico a UN documento (entity-boost definicional).
-        source = (where or {}).get("source")
-        hits = []
-        for doc, meta in zip(docs, metas):
-            if allowed is not None and (meta or {}).get("tenant", "default") not in allowed:
-                continue
-            if source is not None and (meta or {}).get("source") != source:
-                continue
-            low = doc.lower()
-
-            def _hits(term):
-                return sum(low.count(v) for v in term.variants)
-
-            if excluded and any(_hits(t) for t in excluded):
-                continue
-            if required and not all(_hits(t) for t in required):
-                continue
-            score = sum(_hits(t) for t in required + optional)
-            if score:
-                hits.append(QueryHit(document=doc, metadata=(meta or {}), distance=float(score)))
-        hits.sort(key=lambda h: h.distance, reverse=True)
-        return hits[:top_k]

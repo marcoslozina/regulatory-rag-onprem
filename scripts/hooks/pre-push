@@ -16,12 +16,7 @@ echo "→ Tests..."
 "$PY" -m pytest -q
 
 echo "→ Vulnerabilidades en dependencias (pip-audit)..."
-# chromadb==1.5.9: 3 CVEs ignoradas a propósito (2026-08-25), NO son bump automático —
-# es el vector store de producción, requiere revisión de compatibilidad aparte antes
-# de subir de versión. Sacar de esta lista cuando se resuelva.
-"$PY" -m pip_audit -r requirements.txt -r requirements-dev.txt \
-  --ignore-vuln CVE-2026-45829 \
-  --ignore-vuln CVE-2026-45830 --ignore-vuln CVE-2026-45831 --ignore-vuln CVE-2026-45833
+"$PY" -m pip_audit -r requirements.txt -r requirements-dev.txt
 
 echo "→ Dependencias desactualizadas (informativo, no bloquea)..."
 "$PY" -m pip list --outdated --format=columns 2>/dev/null | head -25 || true

@@ -156,7 +156,7 @@ def ready() -> dict:
     recibir tráfico (se abstendría de todo). El orquestador no debe rutear acá.
     """
     try:
-        count = rag.get_store().count()  # respeta el backend activo (chroma/pgvector)
+        count = rag.get_store().count()  # respeta el backend activo
     except Exception as exc:  # noqa: BLE001 - cualquier fallo del store = no listo
         # Detalle al log (server-side), genérico al cliente (no filtrar topología interna).
         log.error("/ready: vector store no disponible: %s", exc, exc_info=True)
