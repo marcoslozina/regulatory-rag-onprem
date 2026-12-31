@@ -16,12 +16,6 @@ echo "==> Restaurando estado desde $SRC"
 # Capa 1 (corpus) — lo más valioso
 [ -f "$SRC/corpus.jsonl" ] && cp "$SRC/corpus.jsonl" "$ROOT/" && echo "  ✓ corpus.jsonl"
 
-# Índice embebido
-if [ -f "$SRC/chroma_db.tar.gz" ]; then
-  rm -rf "$ROOT/chroma_db"
-  tar xzf "$SRC/chroma_db.tar.gz" -C "$ROOT" && echo "  ✓ chroma_db"
-fi
-
 # Auditoría
 [ -f "$SRC/audit.log" ] && cp "$SRC/audit.log" "$ROOT/" && echo "  ✓ audit.log"
 

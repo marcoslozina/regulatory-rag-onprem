@@ -956,7 +956,7 @@ def _retrieve_and_gate(
     else:
         # Contexto híbrido (vectorial + léxico). Si el backend soporta híbrido NATIVO
         # (pgvector: vector + full-text en un motor), lo usamos → elimina el BM25 en
-        # RAM que no escala. Si no (Chroma), caemos al BM25-en-RAM clásico.
+        # RAM que no escala. Si no, caemos al BM25-en-RAM clásico.
         store = retrieval.get_store()
         if hasattr(store, "hybrid_query"):
             chunks = retrieval._native_hybrid(store, retrieval_query, top_k, tenant)

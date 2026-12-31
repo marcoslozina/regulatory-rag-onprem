@@ -1,23 +1,16 @@
-"""Capa de RECUPERACIÓN: cliente/colección, embeddings, retrieve, búsqueda léxica
+"""Capa de RECUPERACIÓN: almacén vectorial, embeddings, retrieve, búsqueda léxica
 y fusión híbrida (BM25/RRF o híbrido nativo del backend).
 
-Importa solo `ragconfig` (one-way) + los adaptadores (backends, vectorstore,
-chromadb). No depende de generación ni del pipeline → sin imports circulares.
+Importa solo `ragconfig` (one-way) + los adaptadores (backends, vectorstore). No depende de generación ni del pipeline → sin imports circulares.
 """
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 
-import chromadb
-
 import backends
 import vectorstore
 from ragconfig import (
-    CHROMA_DIR,
-    CHROMA_HOST,
-    CHROMA_PORT,
-    COLLECTION_NAME,
     EMBED_MODEL,
     EMBED_QUERY_PREFIX,
     TENANT,
@@ -27,67 +20,18 @@ from ragconfig import (
     tenant_scope,
 )
 
-# --- Cliente ChromaDB (singleton perezoso) ----------------------------------
-
-_client: chromadb.ClientAPI | None = None
-
-
-def get_client() -> chromadb.ClientAPI:
-    """Devuelve el cliente ChromaDB (singleton).
-
-    Modo SERVIDOR si RAG_CHROMA_HOST está seteado (HttpClient contra un
-    `chroma run`, con concurrencia); EMBEBIDO con PersistentClient en caso
-    contrario (fallback de 1 proceso). En ambos modos: misma colección, mismos
-    datos, misma distancia coseno → el gate de calidad no cambia.
-    """
-    global _client
-    if _client is None:
-        settings = chromadb.config.Settings(anonymized_telemetry=False)
-        if CHROMA_HOST:
-            _client = chromadb.HttpClient(
-                host=CHROMA_HOST, port=CHROMA_PORT, settings=settings
-            )
-        else:
-            _client = chromadb.PersistentClient(path=CHROMA_DIR, settings=settings)
-    return _client
-
-
-def get_collection() -> chromadb.Collection:
-    """Devuelve (creando si hace falta) la colección de la normativa."""
-    client = get_client()
-    return client.get_or_create_collection(
-        name=COLLECTION_NAME,
-        metadata={"hnsw:space": "cosine"},
-    )
-
-
 def active_vector_store() -> str:
-    """Resuelve qué backend de vector store usar (DEFAULT INTELIGENTE).
-
-    - Si `RAG_VECTOR_STORE` está seteado, manda eso (explícito).
-    - Si no, y hay un Postgres configurado (`RAG_PG_DSN`) → **pgvector**
-      (producción: más robusto, híbrido nativo, sin BM25-en-RAM).
-    - Si no hay Postgres → **chroma** (demo/local, cero infra).
-
-    Así producción usa pgvector por defecto y la demo sigue corriendo sin levantar
-    una base. La recuperación usa SOLO la interfaz VectorStore, así swappear el
-    motor no toca a `retrieve`/`hybrid_rerank`.
-    """
+    """Backend activo: `RAG_VECTOR_STORE`, o **pgvector** si no está seteada."""
     import os
 
-    backend = os.environ.get("RAG_VECTOR_STORE", "").strip().lower()
-    if backend:
-        return backend
-    return "pgvector" if os.environ.get("RAG_PG_DSN", "").strip() else "chroma"
+    return os.environ.get("RAG_VECTOR_STORE", "").strip().lower() or "pgvector"
 
 
 def get_store() -> vectorstore.VectorStore:
     """Devuelve el VectorStore activo (ver `active_vector_store`)."""
     backend = active_vector_store()
-    if backend == "chroma":
-        return vectorstore.ChromaVectorStore(get_collection())
     if backend == "pgvector":
-        import pgvector_store  # import perezoso: solo si se usa este backend
+        import pgvector_store  # import perezoso: psycopg solo si se usa el índice
 
         return pgvector_store.PgVectorStore(dim=_embedding_dim())
     raise ValueError(f"RAG_VECTOR_STORE desconocido: '{backend}'")
@@ -217,7 +161,7 @@ def search_documents(
 # propia norma ("Ley 25.326", "Artículo 5") es RUIDO —ya resolvimos la norma a un
 # `source`, así que esos tokens sólo empatan con la portada/índice del doc—. Sacarlos
 # deja los términos de CONTENIDO ("datos sensibles", "consentimiento"), que es donde
-# vive la definición/enumeración buscada. Backend-agnóstico (chroma y pgvector).
+# vive la definición/enumeración buscada. Backend-agnóstico (vale para cualquier adapter).
 _LEX_STOP = set(
     "a al algo ante bajo cabe con contra de del desde durante en entre hacia hasta "
     "mediante para por según segun sin so sobre tras y o u e ni que qué cual cuál "
@@ -326,7 +270,7 @@ def lexical_in_source(
     REPITEN el término (p. ej. "datos sensibles" en el régimen sancionatorio) y
     deja fuera el que lo DEFINE (Art. 2). El léxico sobre los términos SALIENTES
     acerca el chunk correcto, pero el término DEFINIDO aparece UNA sola vez y el
-    scoring por frecuencia (ts_rank de pgvector / conteo de Chroma) igual lo
+    scoring por frecuencia (ts_rank de pgvector) igual lo
     entierra bajo los que lo repiten. Por eso: traemos un POOL amplio y lo
     RE-RANKEAMOS priorizando los chunks definitorios/enumerativos (`_definitional_score`),
     con desempate por el rank léxico original. Si ninguno lo es, queda el orden léxico
@@ -492,7 +436,7 @@ def _native_hybrid(store, question: str, top_k: int, tenant: str) -> list[Retrie
 
 
 __all__ = [
-    "get_client", "get_collection", "active_vector_store", "get_store",
+    "active_vector_store", "get_store",
     "embed_text", "embed_texts", "RetrievedChunk", "retrieve", "search_documents",
     "lexical_in_source", "hybrid_rerank", "reranker_enabled",
 ]

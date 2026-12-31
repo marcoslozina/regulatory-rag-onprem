@@ -11,7 +11,7 @@ import re
 
 # Telemetría desactivada de forma defensiva (cinturón y tiradores):
 # aunque el firewall del servidor bloquea todo egress, también cortamos
-# la telemetría anonimizada de ChromaDB (que por defecto llama a Posthog)
+# la telemetría anonimizada que alguna dependencia pueda traer
 # y forzamos el modo offline de HuggingFace/Transformers.
 os.environ.setdefault("ANONYMIZED_TELEMETRY", "FALSE")
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
@@ -23,27 +23,11 @@ log = logging_setup.get_logger("core")
 
 # --- Configuración (sobreescribible por variables de entorno) ---------------
 
-# Directorio donde ChromaDB persiste el índice vectorial.
-CHROMA_DIR = os.environ.get(
-    "RAG_CHROMA_DIR",
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "chroma_db"),
-)
 # Carpeta donde el usuario deja los PDFs a indexar.
 DOCS_DIR = os.environ.get(
     "RAG_DOCS_DIR",
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs"),
 )
-
-COLLECTION_NAME = os.environ.get("RAG_COLLECTION", "normativa")
-
-# ChromaDB en modo SERVIDOR (opcional). Si RAG_CHROMA_HOST está seteado, el
-# cliente se conecta por HTTP a un `chroma run --path ./chroma_db` (habilita
-# concurrencia: varios procesos contra el mismo índice). Sin esa variable se usa
-# el cliente embebido PersistentClient (1 proceso, fallback por defecto). En
-# ambos modos es la MISMA colección, los mismos datos y la misma distancia
-# coseno: el gate de calidad no cambia. Sigue 100% on-premise (host local).
-CHROMA_HOST = os.environ.get("RAG_CHROMA_HOST", "").strip()
-CHROMA_PORT = int(os.environ.get("RAG_CHROMA_PORT", "8000"))
 
 # Modelos servidos por Ollama (locales, sin nube).
 EMBED_MODEL = os.environ.get("RAG_EMBED_MODEL", "nomic-embed-text")
@@ -160,7 +144,7 @@ class OllamaUnavailableError(RuntimeError):
 
 __all__ = [
     "log",
-    "CHROMA_DIR", "DOCS_DIR", "COLLECTION_NAME", "CHROMA_HOST", "CHROMA_PORT",
+    "DOCS_DIR",
     "EMBED_MODEL", "LLM_MODEL", "LLM_TEMPERATURE", "LLM_SEED",
     "CHUNK_SIZE", "CHUNK_OVERLAP", "TOP_K", "TENANT", "BASE_TENANT", "tenant_scope",
     "EMBED_DOCUMENT_PREFIX", "EMBED_QUERY_PREFIX", "MAX_DISTANCE",

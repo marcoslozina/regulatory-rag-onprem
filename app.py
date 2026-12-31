@@ -36,7 +36,7 @@ st.divider()
 def _collection_count() -> int:
     """Cantidad de chunks indexados (cacheado por sesión)."""
     try:
-        return rag.get_collection().count()
+        return rag.get_store().count()
     except Exception:  # noqa: BLE001
         return 0
 

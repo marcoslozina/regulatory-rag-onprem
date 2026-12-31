@@ -91,34 +91,6 @@ def test_salient_terms_vacio_si_todo_stopword():
     assert retrieval._salient_terms("¿qué es la ley 25.326?") == ""
 
 
-class _FakeCollectionMultiSource:
-    """Colección con chunks del MISMO término en dos documentos distintos."""
-
-    _DOCS = ["datos sensibles definición", "datos sensibles sanción"]
-    _METAS = [
-        {"source": "ley_a.pdf", "page": 3, "tenant": "default"},
-        {"source": "ley_b.pdf", "page": 9, "tenant": "default"},
-    ]
-
-    def count(self):
-        return 2
-
-    def get(self, include=None):
-        if include == []:
-            return {"ids": ["a", "b"]}
-        return {"ids": ["a", "b"], "documents": self._DOCS, "metadatas": self._METAS}
-
-
-def test_lexical_search_acota_por_source():
-    # El léxico con filtro `source` devuelve SOLO el documento pedido, aunque el
-    # término exista en ambos (sin este scoping contaminaría con otros regímenes).
-    store = vectorstore.ChromaVectorStore(_FakeCollectionMultiSource())
-    hits = store.lexical_search(
-        "datos sensibles", top_k=5, where={"tenant": "default", "source": "ley_a.pdf"}
-    )
-    assert [h.metadata["source"] for h in hits] == ["ley_a.pdf"]
-
-
 def test_definitional_score_premia_termino_seguido_de_dos_puntos():
     # La DEFINICIÓN ("Datos sensibles: ...") y la ENUMERACIÓN ("...cuando: a) b)")
     # puntúan; el chunk que sólo MENCIONA el término (con punto) no.

@@ -92,7 +92,7 @@ def _build_provider() -> Any:
         session.max_redirects = 0
         exporter = OTLPSpanExporter(endpoint=endpoint, timeout=5, session=session)
         service = os.environ.get("OTEL_SERVICE_NAME", "regulatory-rag")
-        # Private provider: chromadb may claim the global one.
+        # Private provider: a dependency may claim the global one.
         provider = TracerProvider(resource=Resource({"service.name": service}))
         provider.add_span_processor(BatchSpanProcessor(exporter))
         return provider

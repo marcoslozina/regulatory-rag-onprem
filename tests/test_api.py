@@ -1,6 +1,6 @@
 """Tests de contrato de la API (Fase 1.1).
 
-Herméticos: mockean `rag.answer_question` / `rag.get_collection`, así NO dependen
+Herméticos: mockean `rag.answer_question` / `rag.get_store`, así NO dependen
 de Ollama ni de un índice real. Verifican el CONTRATO HTTP (códigos, shape JSON,
 mapeo de abstención y fuentes), no el motor RAG (eso lo cubre eval.py).
 """

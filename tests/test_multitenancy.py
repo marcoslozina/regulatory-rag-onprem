@@ -2,7 +2,7 @@
 
 La garantía crítica: un tenant NUNCA recupera documentos de otro — ni por la vía
 vectorial ni por la léxica (BM25). Herméticos: VectorStore falso que respeta el
-filtro `where={'tenant': X}`, sin Ollama ni Chroma real.
+filtro `where={'tenant': X}`, sin Ollama ni base real.
 """
 import generation
 import rag

@@ -1,13 +1,13 @@
 """Adapter pgvector para VectorStore (Fase 2.1 — escala).
 
-Reemplaza Chroma + BM25-en-RAM por **Postgres + pgvector + full-text (tsvector)**:
+Vectorial y full-text en **Postgres + pgvector + full-text (tsvector)**:
 vectorial Y léxico en UN motor, transaccional y auditable — elimina el BM25 en RAM
 que no escala. Se activa con `RAG_VECTOR_STORE=pgvector` + `RAG_PG_DSN`. Requiere
 `psycopg` y la extensión `pgvector` en la base.
 
-Implementa la misma interfaz `VectorStore` que ChromaVectorStore → drop-in. El
+Implementa la interfaz `VectorStore`. El
 filtro por `tenant` va en el WHERE (aislamiento multi-tenant nativo). La distancia
-es coseno (`<=>`, rango [0,2]) igual que Chroma → `MAX_DISTANCE` no se recalibra.
+es coseno (`<=>`, rango [0,2]), la escala con la que se calibró `MAX_DISTANCE`.
 
 ⚠️CAL: migrar de backend con el MISMO modelo de embeddings no mueve las distancias.
 Migrar los datos = re-ingestar (o importar el corpus + reindex) contra este store.
@@ -56,7 +56,11 @@ class PgVectorStore:
         import psycopg  # import perezoso: solo si se usa este backend
 
         self._psycopg = psycopg
-        self.dsn = dsn or os.environ["RAG_PG_DSN"]
+        self.dsn = dsn or os.environ.get("RAG_PG_DSN", "").strip()
+        if not self.dsn:
+            raise RuntimeError(
+                "Falta RAG_PG_DSN: el índice vive en Postgres + pgvector (ver README)."
+            )
         self.dim = dim
         with self._psycopg.connect(self.dsn) as conn:
             conn.execute(_ddl(dim))
